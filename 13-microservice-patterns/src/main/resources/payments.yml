@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: payments-service
+  cloud:
+    openfeign:
+      client:
+        config:
+          default:
+            connect-timeout: 500
+            read-timeout: 800       # always set: Feign's default read timeout is 60 s
+            logger-level: basic
+fintech:
+  payments:
+    max-amount: "1000.00"          # QUOTED: unquoted YAML 1000.00 is a double and binds as 1000.0
+  strangler:
+    fully-migrated: [balance]
+    rollout-percent:
+      transfers: 20

@@ -1,0 +1,31 @@
+spring:
+  application:
+    name: payments-observability
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  tracing:
+    sampling:
+      probability: 1.0             # 100 % in tests/dev; 1-10 % (or tail sampling in the collector) in production
+    propagation:
+      type: w3c                    # traceparent / tracestate headers
+  metrics:
+    tags:
+      application: ${spring.application.name}      # common tag on every series
+    distribution:
+      # SLO buckets: exact counts at the thresholds we alert on (cheap, aggregatable across instances)
+      slo:
+        http.server.requests: 100ms,300ms,1s
+      percentiles-histogram:
+        payment.authorize: true
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
+logging:
+  pattern:
+    # traceId/spanId are put in MDC by Micrometer Tracing; correlationId by CorrelationIdFilter
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-},corr=%X{correlationId:-}]"

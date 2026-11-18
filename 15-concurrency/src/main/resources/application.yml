@@ -1,0 +1,9 @@
+spring:
+  application:
+    name: concurrency
+  threads:
+    virtual:
+      enabled: false   # Boot 3.2+: true makes Tomcat, @Async and schedulers use virtual threads (needs Java 21 at runtime)
+fintech:
+  fx:
+    timeout-ms: 300

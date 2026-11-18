@@ -1,0 +1,46 @@
+spring:
+  application:
+    name: boot-foundations
+  profiles:
+    default: dev          # used when nothing is activated; never ship with prod as default
+
+fintech:
+  region: local
+  limits:
+    per-transaction: 1000.00
+    daily-per-customer: 5000.00
+    currency: USD
+  fraud:
+    enabled: true
+    review-threshold: 10000.00
+
+logging:
+  level:
+    com.fintech: INFO
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+fintech:
+  region: eu-west-1-dev
+  limits:
+    per-transaction: 100.00
+    daily-per-customer: 500.00
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+fintech:
+  region: eu-west-1
+  limits:
+    per-transaction: 25000.00
+    daily-per-customer: 100000.00
+  fraud:
+    review-threshold: 5000.00
+logging:
+  level:
+    com.fintech: WARN

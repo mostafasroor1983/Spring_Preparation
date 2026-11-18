@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: resilience
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,circuitbreakers,retries,metrics
+  health:
+    circuitbreakers:
+      enabled: true
+
+resilience4j:
+  retry:
+    instances:
+      psp:
+        max-attempts: 3
+        wait-duration: 50ms
+        enable-exponential-backoff: true
+        exponential-backoff-multiplier: 2
+        enable-randomized-wait: false
+        retry-exceptions:
+          - com.fintech.resilience.psp.PspUnavailableException
+          - java.util.concurrent.TimeoutException
+        ignore-exceptions:
+          - com.fintech.resilience.psp.PspDeclinedException
+  circuitbreaker:
+    instances:
+      psp:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 6
+        minimum-number-of-calls: 6
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 500ms
+        permitted-number-of-calls-in-half-open-state: 2
+        automatic-transition-from-open-to-half-open-enabled: true
+        record-exceptions:
+          - com.fintech.resilience.psp.PspUnavailableException
+          - java.util.concurrent.TimeoutException
+        ignore-exceptions:
+          - com.fintech.resilience.psp.PspDeclinedException   # a decline is not a PSP failure
+        register-health-indicator: true
+  timelimiter:
+    instances:
+      psp:
+        timeout-duration: 300ms
+        cancel-running-future: true
+  bulkhead:
+    instances:
+      psp:
+        max-concurrent-calls: 8
+        max-wait-duration: 0

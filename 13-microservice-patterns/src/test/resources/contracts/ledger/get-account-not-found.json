@@ -1,0 +1,10 @@
+{
+  "description": "unknown account yields RFC 7807 404",
+  "request":  { "method": "GET", "path": "/api/accounts/ACC-404" },
+  "response": {
+    "status": 404,
+    "contentType": "application/problem+json",
+    "body": { "type": "https://api.fintech.example/problems/account-not-found", "status": 404 },
+    "matchers": {}
+  }
+}

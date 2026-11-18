@@ -1,0 +1,22 @@
+# Shared defaults for every app in this module. Each app adds its own file through
+# spring.config.name=application,<app> (see each *Application.main), so their settings never collide.
+spring:
+  jmx:
+    enabled: false
+  cloud:
+    config:
+      enabled: false              # switched on only when a config server is imported (see ConfigServerTest)
+      import-check:
+        enabled: false
+    loadbalancer:
+      cache:
+        enabled: false            # always see fresh instances in tests; in prod keep the cache (Caffeine) on
+eureka:
+  client:
+    enabled: false                # on only when a registry exists (see EurekaDiscoveryTest)
+server:
+  port: 0
+logging:
+  level:
+    com.netflix: WARN
+    org.springframework.cloud: WARN

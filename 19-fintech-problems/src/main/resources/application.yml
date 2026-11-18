@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: fintech-problems
+  main:
+    web-application-type: none

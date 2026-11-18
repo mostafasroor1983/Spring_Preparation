@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>com.fintech.interview</groupId>
+    <artifactId>spring-boot-interview-prep</artifactId>
+    <version>1.0.0</version>
+  </parent>
+  <artifactId>16-docker-k8s</artifactId>
+  <name>16 Docker + Kubernetes: probes, graceful shutdown, HPA</name>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-web</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-actuator</artifactId>
+    </dependency>
+  </dependencies>
+
+  <build>
+    <plugins>
+      <!-- Layered jar so the Dockerfile can copy dependencies (rarely change) before application classes (change every build) -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <layers><enabled>true</enabled></layers>
+          <image><name>registry.example.com/fintech/payments-api:${project.version}</name></image>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+</project>

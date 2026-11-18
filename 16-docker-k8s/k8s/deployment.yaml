@@ -1,0 +1,74 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payments-api
+  labels: { app: payments-api }
+spec:
+  replicas: 3
+  revisionHistoryLimit: 5
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }     # never drop below desired capacity during a rollout
+  selector:
+    matchLabels: { app: payments-api }
+  template:
+    metadata:
+      labels: { app: payments-api }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8081"
+        prometheus.io/path: /actuator/prometheus
+    spec:
+      terminationGracePeriodSeconds: 30
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app: payments-api } }
+      containers:
+        - name: payments-api
+          image: registry.example.com/fintech/payments-api:1.0.0     # immutable tag (or digest), never :latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+            - { name: management, containerPort: 8081 }
+          env:
+            - { name: SPRING_PROFILES_ACTIVE, value: prod }
+            - name: DB_PASSWORD
+              valueFrom: { secretKeyRef: { name: payments-db, key: password } }   # secrets from Secret/Vault, never in the image
+          envFrom:
+            - configMapRef: { name: payments-api-config }
+          resources:
+            requests: { cpu: 500m, memory: 768Mi }      # what the scheduler and HPA use
+            limits: { memory: 768Mi }                   # memory limit = request (no OOM surprises); no CPU limit (avoid throttling)
+          startupProbe:                                 # protects slow JVM start: liveness is not run until this passes
+            httpGet: { path: /actuator/health/liveness, port: management }
+            periodSeconds: 5
+            failureThreshold: 30                        # up to 150 s to start
+          livenessProbe:
+            httpGet: { path: /actuator/health/liveness, port: management }
+            periodSeconds: 10
+            failureThreshold: 3
+            timeoutSeconds: 2
+          readinessProbe:
+            httpGet: { path: /actuator/health/readiness, port: management }
+            periodSeconds: 5
+            failureThreshold: 2
+            timeoutSeconds: 2
+          lifecycle:
+            preStop:
+              exec: { command: ["sh", "-c", "sleep 5"] }  # let endpoints/ingress stop routing before Spring stops accepting
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: { drop: ["ALL"] }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: tmp
+          emptyDir: {}

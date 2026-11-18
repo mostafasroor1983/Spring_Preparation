@@ -1,0 +1,35 @@
+package com.fintech.boot;
+
+import com.fintech.boot.autoconfig.FraudChecker;
+import com.fintech.boot.config.EnvironmentInfo;
+import com.fintech.boot.config.PaymentLimitsProperties;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.ActiveProfiles;
+
+import java.math.BigDecimal;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+@SpringBootTest
+@ActiveProfiles("prod")
+class ProdProfileTest {
+
+    @Autowired PaymentLimitsProperties limits;
+    @Autowired EnvironmentInfo environmentInfo;
+    @Autowired FraudChecker fraudChecker;
+
+    @Test
+    void prodLimitsAndRegion() {
+        assertThat(limits.perTransaction()).isEqualByComparingTo("25000.00");
+        assertThat(environmentInfo.isProduction()).isTrue();
+        assertThat(environmentInfo.activeProfiles()).containsExactly("prod");
+    }
+
+    @Test
+    void autoConfiguredFraudCheckerPicksUpProdThreshold() {
+        assertThat(fraudChecker.check(new BigDecimal("5000.00"))).isEqualTo(FraudChecker.Decision.REVIEW);
+        assertThat(fraudChecker.check(new BigDecimal("4999.99"))).isEqualTo(FraudChecker.Decision.APPROVE);
+    }
+}

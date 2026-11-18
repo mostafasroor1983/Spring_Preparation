@@ -1,0 +1,22 @@
+spring:
+  application:
+    name: rest-api
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: true     # Spring's own handlers (404 on unknown path, 405, 415...) also emit application/problem+json
+
+server:
+  error:
+    include-message: never
+    include-stacktrace: never
+  shutdown: graceful
+
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html

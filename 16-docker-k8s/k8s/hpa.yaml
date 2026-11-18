@@ -1,0 +1,26 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: payments-api
+spec:
+  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: payments-api }
+  minReplicas: 3            # >= 2 for availability; 3 to survive a zone loss plus a rollout
+  maxReplicas: 20           # cap protects the database connection budget (20 pods x 10 connections = 200)
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 65 }   # of the CPU REQUEST
+    - type: Pods
+      pods:
+        metric: { name: http_server_requests_per_second }      # via prometheus-adapter
+        target: { type: AverageValue, averageValue: "150" }
+  behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 0
+      policies:
+        - { type: Percent, value: 100, periodSeconds: 30 }      # at most double every 30 s
+    scaleDown:
+      stabilizationWindowSeconds: 300                           # avoid flapping
+      policies:
+        - { type: Pods, value: 1, periodSeconds: 60 }

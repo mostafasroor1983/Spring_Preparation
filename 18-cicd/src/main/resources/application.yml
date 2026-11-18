@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: cicd
+fintech:
+  canary:
+    max-error-rate-increase: 0.002     # absolute: +0.2 percentage points over baseline
+    max-p99-latency-ratio: 1.20        # canary p99 may be at most 20 % slower
+    min-requests: 500                  # not enough traffic => inconclusive, keep waiting

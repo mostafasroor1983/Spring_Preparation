@@ -1,0 +1,10 @@
+{
+  "description": "payments-service reads an existing account from ledger-service",
+  "request":  { "method": "GET", "path": "/api/accounts/ACC-1" },
+  "response": {
+    "status": 200,
+    "contentType": "application/json",
+    "body": { "accountId": "ACC-1", "currency": "EUR", "balance": "125.50" },
+    "matchers": { "balance": "^-?\\d+\\.\\d{2}$", "currency": "^[A-Z]{3}$" }
+  }
+}

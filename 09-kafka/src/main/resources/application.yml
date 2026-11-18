@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: kafka-patterns
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: payments-processor
+    listener:
+      ack-mode: record            # commit offset after each record is processed (at-least-once)
+      missing-topics-fatal: false
+    admin:
+      auto-create: true
+logging:
+  level:
+    org.apache.kafka: WARN
+    kafka: WARN
+    org.springframework.kafka: WARN

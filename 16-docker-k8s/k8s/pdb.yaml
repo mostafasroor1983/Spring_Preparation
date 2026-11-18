@@ -1,0 +1,8 @@
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: payments-api
+spec:
+  minAvailable: 2           # node drains/upgrades never take us below 2 pods
+  selector:
+    matchLabels: { app: payments-api }

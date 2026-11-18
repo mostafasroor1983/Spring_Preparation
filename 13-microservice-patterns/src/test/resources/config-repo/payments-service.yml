@@ -1,0 +1,6 @@
+# Served by the in-process config server (native backend). In production this is a Git repo.
+fintech:
+  payments:
+    max-amount: "5000.00"          # money is always quoted in YAML
+  feature:
+    instant-payments: true

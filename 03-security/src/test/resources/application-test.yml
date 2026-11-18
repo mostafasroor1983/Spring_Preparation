@@ -1,0 +1,15 @@
+fintech:
+  jwt:
+    # Test-only key (32 random bytes, Base64). Real deployments inject FINTECH_JWT_SECRET.
+    secret: dGVzdC1vbmx5LWtleS1kby1ub3QtdXNlLWluLXByb2QhIQ==
+    ttl: 5m
+  users:
+    - username: teller
+      password: teller-pass
+      roles: [TELLER]
+    - username: admin
+      password: admin-pass
+      roles: [ADMIN]
+    - username: alice
+      password: alice-pass
+      roles: [CUSTOMER]

@@ -1,0 +1,16 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: payments-api
+spec:
+  selector: { app: payments-api }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payments-api-config
+data:
+  MANAGEMENT_PORT: "8081"
+  SPRING_DATASOURCE_URL: jdbc:postgresql://payments-db:5432/payments

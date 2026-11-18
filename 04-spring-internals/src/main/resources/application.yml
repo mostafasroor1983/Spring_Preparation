@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: spring-internals
+  datasource:
+    url: jdbc:h2:mem:internals;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  sql:
+    init:
+      mode: embedded
+  aop:
+    proxy-target-class: true     # Boot default: CGLIB even for interface-backed beans

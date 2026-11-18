@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: db-deep-dive
+  datasource:
+    url: jdbc:h2:mem:deepdive;DB_CLOSE_DELAY=-1;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;LOCK_TIMEOUT=3000
+    username: sa
+    password: ""
+    hikari:
+      maximum-pool-size: 4        # small on purpose: the tests exhaust it
+      minimum-idle: 1
+      connection-timeout: 1000    # fail fast instead of queueing forever (default 30s)
+      max-lifetime: 1800000
+      leak-detection-threshold: 20000
+      pool-name: deepdive-pool
+  flyway:
+    enabled: true
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        generate_statistics: true   # lets tests count SQL statements (N+1 detection)
+        jdbc.time_zone: UTC
+fintech:
+  chaos:
+    enabled: false

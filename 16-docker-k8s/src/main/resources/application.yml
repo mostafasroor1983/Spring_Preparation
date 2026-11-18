@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: payments-api
+  lifecycle:
+    timeout-per-shutdown-phase: 25s     # < terminationGracePeriodSeconds (30) minus preStop sleep (5)
+
+server:
+  shutdown: graceful                     # stop accepting, let in-flight requests finish
+  port: 8080
+
+management:
+  server:
+    port: ${MANAGEMENT_PORT:8081}         # probes/metrics on a separate port: not exposed through the Ingress
+  endpoint:
+    health:
+      probes:
+        enabled: true                    # /actuator/health/liveness and /readiness (auto-on inside Kubernetes)
+      show-details: always
+      group:
+        liveness:
+          include: livenessState         # ONLY "is the JVM/app wedged?" - never downstream dependencies
+        readiness:
+          include: readinessState,psp    # "can I serve traffic right now?" - critical dependencies belong here
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus

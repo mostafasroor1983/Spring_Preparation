@@ -1,0 +1,26 @@
+spring:
+  application:
+    name: security
+
+fintech:
+  jwt:
+    secret: ${FINTECH_JWT_SECRET:}     # Base64, >= 32 bytes. Empty => ephemeral key (dev only).
+    ttl: 15m
+    issuer: fintech-auth
+  users: []                             # Demo users are injected by tests; production uses an IdP.
+
+server:
+  error:
+    include-message: never
+  # mTLS (enabled by the mTLS test via @DynamicPropertySource, or by ops):
+  # ssl:
+  #   enabled: true
+  #   key-store: file:/etc/tls/server.p12
+  #   key-store-password: ${SERVER_KEYSTORE_PASSWORD}
+  #   trust-store: file:/etc/tls/truststore.p12
+  #   trust-store-password: ${SERVER_TRUSTSTORE_PASSWORD}
+  #   client-auth: need
+
+logging:
+  level:
+    org.springframework.security: INFO

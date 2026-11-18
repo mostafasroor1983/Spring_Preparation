@@ -1,0 +1,38 @@
+# Prometheus rules for a 99.9 % availability SLO on POST /api/payments (30-day window).
+# Mirrors com.fintech.observability.slo.BurnRateAlerter.
+groups:
+  - name: payments-slo
+    rules:
+      - record: sli:payments_errors:ratio_rate5m
+        expr: |
+          sum(rate(http_server_requests_seconds_count{uri="/api/payments",status=~"5.."}[5m]))
+          / sum(rate(http_server_requests_seconds_count{uri="/api/payments"}[5m]))
+      - record: sli:payments_errors:ratio_rate1h
+        expr: |
+          sum(rate(http_server_requests_seconds_count{uri="/api/payments",status=~"5.."}[1h]))
+          / sum(rate(http_server_requests_seconds_count{uri="/api/payments"}[1h]))
+      - record: sli:payments_errors:ratio_rate30m
+        expr: |
+          sum(rate(http_server_requests_seconds_count{uri="/api/payments",status=~"5.."}[30m]))
+          / sum(rate(http_server_requests_seconds_count{uri="/api/payments"}[30m]))
+      - record: sli:payments_errors:ratio_rate6h
+        expr: |
+          sum(rate(http_server_requests_seconds_count{uri="/api/payments",status=~"5.."}[6h]))
+          / sum(rate(http_server_requests_seconds_count{uri="/api/payments"}[6h]))
+
+      - alert: PaymentsErrorBudgetFastBurn
+        expr: sli:payments_errors:ratio_rate1h > (14.4 * 0.001) and sli:payments_errors:ratio_rate5m > (14.4 * 0.001)
+        labels: { severity: page }
+        annotations:
+          summary: "Payments burning error budget 14.4x (2% of monthly budget per hour)"
+          runbook: "https://runbooks.fintech.example/payments/error-budget"
+      - alert: PaymentsErrorBudgetSlowBurn
+        expr: sli:payments_errors:ratio_rate6h > (6 * 0.001) and sli:payments_errors:ratio_rate30m > (6 * 0.001)
+        labels: { severity: page }
+      - alert: PaymentsLatencySlo
+        # 99 % of requests under 300 ms, from the SLO histogram bucket
+        expr: |
+          sum(rate(http_server_requests_seconds_bucket{uri="/api/payments",le="0.3"}[30m]))
+          / sum(rate(http_server_requests_seconds_count{uri="/api/payments"}[30m])) < 0.99
+        for: 10m
+        labels: { severity: ticket }

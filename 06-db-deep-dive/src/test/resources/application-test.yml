@@ -1,0 +1,7 @@
+fintech:
+  chaos:
+    enabled: true
+logging:
+  level:
+    org.hibernate.engine.internal.StatisticalLoggingSessionEventListener: WARN
+    com.zaxxer.hikari: WARN
