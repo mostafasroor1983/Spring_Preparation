@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.coordination` · **Run:** `mvn -q test -pl 11-coordination` · Redis variants: `mvn test -pl 11-coordination -Ptestcontainers`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Primitive | Code | Test |
 |---|---|---|
 | Distributed lock + fencing token | `lock/LockStore`, `InMemoryLockStore`, `RedisLockStore` (Lua), `FencedStorage` | `FencedLockTest` (paused client fenced out), `RedisCoordinationTest` |

@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.kafka` · **Run:** `mvn -q test -pl 09-kafka` (embedded KRaft broker) · `mvn test -pl 09-kafka -Ptestcontainers` (real broker in Docker)
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Topic | Code | Test |
 |---|---|---|
 | Ordering and partitions | key = `accountId`, 3 partitions, listener concurrency 3 | `sameKeyAlwaysLandsOnTheSamePartitionAndIsConsumedInOrder` |

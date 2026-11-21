@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.scaling` · **Run:** `mvn -q test -pl 08-data-scaling`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 Everything runs in-process (H2 databases created on the fly, Caffeine, a single-thread projection bus) so each
 pattern's *behaviour* is testable without infrastructure.
 

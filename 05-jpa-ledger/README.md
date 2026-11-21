@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.jpa` · **Run:** `mvn -q test -pl 05-jpa-ledger`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 ## What is in here
 
 | Piece | Demonstrates |

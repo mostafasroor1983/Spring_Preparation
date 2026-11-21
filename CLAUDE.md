@@ -42,7 +42,7 @@ Build with **JDK 17** (`export JAVA_HOME=$(/usr/libexec/java_home -v 17)`). JDK 
 | 20 | `20-live-coding` | `com.fintech.livecoding` | LRU, hit counter, streams, bank transfer |
 | 21 | `21-system-design` | `com.fintech.systemdesign` | 10 RESHADED designs + SVGs, capacity estimator, doc validation tests |
 
-Every module has `README.md` (trade-offs + interview Q&A), `src/main/resources/application.yml`, and JUnit 5 tests. Failure-injection tests are named `failureInjection_*` (modules 06-12 and others).
+Every module has `README.md` (quick reference: trade-offs + interview Q&A), `INTERVIEW-GUIDE.md` (deep-dive study guide: pitch, concepts tied to code and tests, pitfalls, graded Q&A, drills; indexed in root `INTERVIEW-GUIDES.md`), `src/main/resources/application.yml`, and JUnit 5 tests. When code changes, keep both docs in sync with the class and test names they cite. Failure-injection tests are named `failureInjection_*` (modules 06-12 and others).
 
 ## Pinned versions (root `pom.xml`)
 

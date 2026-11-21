@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.resilience` · **Run:** `mvn -q test -pl 12-resilience`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Pattern | Code | Test |
 |---|---|---|
 | Timeouts | `HttpTimeoutTest` (`RestClient` connect/read), `TimeLimiter` | slow server cut at 300 ms; blackholed connect fails fast |

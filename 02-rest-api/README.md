@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.rest` · **Run:** `mvn -q test -pl 02-rest-api` · Swagger UI at `/swagger-ui.html` when running `RestApiApplication`.
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 ## What is in here
 
 | Piece | Demonstrates |
@@ -9,7 +11,7 @@
 | `api/PaymentController` | `@Valid @RequestBody` DTO, validated `Idempotency-Key` header, `201 Created` + `Location`, OpenAPI annotations. |
 | `api/dto/*` | Records as DTOs, `@Digits(integer=15, fraction=4)` so the DB `NUMERIC(19,4)` can never overflow, custom `@ValidCurrency`. |
 | `error/GlobalExceptionHandler` | `@RestControllerAdvice` returning `ProblemDetail` (RFC 7807) with stable `type` URIs, aggregated field errors, 500 without leakage + correlation id. |
-| `config/OpenApiConfig` | springdoc 2.3.0 `OpenAPI` bean; `/v3/api-docs` asserted in tests. |
+| `config/OpenApiConfig` | springdoc 2.7.0 `OpenAPI` bean (2.3.0 breaks under Spring 6.2, see CLAUDE.md); `/v3/api-docs` asserted in tests. |
 | Tests | `@WebMvcTest` slice with `@MockBean` service; `@SpringBootTest` + `MockMvc` for idempotency and the generated OpenAPI document. |
 
 ## Design rules applied

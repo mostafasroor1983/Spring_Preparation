@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.microservices` · **Run:** `mvn -q test -pl 13-microservice-patterns` · Gateway: `mvn test -pl 13-microservice-patterns -Pgateway`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 Several Spring Boot apps run **in one JVM on random ports**, each scanning only its own package and loading `application.yml` plus its own `<app>.yml` (`spring.config.name=application,<app>`).
 
 | Pattern | Code | Test |

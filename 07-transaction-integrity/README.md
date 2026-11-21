@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.integrity` · **Run:** `mvn -q test -pl 07-transaction-integrity`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Concern | Code | Test |
 |---|---|---|
 | Double-entry, atomic debit+credit | `ledger/LedgerService`, `JournalEntry.balanced()`, `LedgerAccount.apply` | `DoubleEntryLedgerTest` |

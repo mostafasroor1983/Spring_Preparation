@@ -3,6 +3,12 @@ root = sys.argv[1]
 D = os.path.join(root, "designs"); G = os.path.join(root, "diagrams")
 
 from decimal import Decimal, ROUND_HALF_UP
+
+def headline(distinct):
+    """Short label for the index table: the text before the first ':' that is not inside **bold**."""
+    head = distinct.split("**:")[0] if "**:" in distinct else distinct.split(":")[0]
+    return head.replace("**", "")
+
 def est(daily, peak, rb, years, rep):
     avg = daily/86400.0
     pk = math.ceil(avg*peak)
@@ -357,7 +363,7 @@ for d in designs:
           "## E - Evaluation", ""] + [f"- {x}" for x in d["evalu"]] + ["",
           "## D - Distinctive component", "", d["distinct"], ""]
     open(os.path.join(D, f'{d["n"]}-{d["slug"]}.md'), "w").write("\n".join(md))
-    index_rows.append(f'| {d["n"]} | [{d["title"]}](designs/{d["n"]}-{d["slug"]}.md) | {pk:,} | {st} TB | {d["distinct"].split(":")[0].replace("**","")} |')
+    index_rows.append(f'| {d["n"]} | [{d["title"]}](designs/{d["n"]}-{d["slug"]}.md) | {pk:,} | {st} TB | {headline(d["distinct"])} |')
 
 readme = ["# 21 System design: ten RESHADED fintech designs", "",
  "**Run:** `mvn -q test -pl 21-system-design` (validates every document and diagram, and recomputes every estimate)", "",

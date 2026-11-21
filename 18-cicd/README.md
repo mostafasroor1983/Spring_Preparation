@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.cicd` · **Run:** `mvn -q test -pl 18-cicd` · Pipeline: `.github/workflows/ci.yml` (repo root)
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Piece | What it shows | Test |
 |---|---|---|
 | `.github/workflows/ci.yml` | JDK 17/21 matrix, Maven cache, Docker tests job, gateway job, dependency review, image build + Trivy scan, OIDC, staged deploy with protected production environment | `WorkflowLintTest` |

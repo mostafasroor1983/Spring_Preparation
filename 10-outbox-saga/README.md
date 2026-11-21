@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.outbox` · **Run:** `mvn -q test -pl 10-outbox-saga`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Pattern | Code | Test |
 |---|---|---|
 | Transactional outbox | `TransferService.requestTransfer` writes business row + `outbox` row in one tx | `outboxRowIsWrittenAtomicallyWithTheBusinessChange` |

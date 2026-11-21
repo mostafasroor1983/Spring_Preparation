@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.livecoding` · **Run:** `mvn -q test -pl 20-live-coding`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 Four classic tasks, each with a timebox. Practise by deleting the implementation and making the tests pass while talking out loud.
 
 | Task | Timebox | Class | What they are really testing |

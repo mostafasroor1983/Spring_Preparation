@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.problems.pNN` · **Run:** `mvn -q test -pl 19-fintech-problems`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 Plain Java on purpose: this is what a whiteboard/pairing round looks like. Each problem has code (`src/main/java/.../pNN`), tests (`src/test/java/.../pNN`) and its own README in `problems/NN-name/`. Practise by deleting the implementation and re-writing it against the tests.
 
 | # | Problem | Class | Core idea |

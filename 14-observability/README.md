@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.observability` · **Run:** `mvn -q test -pl 14-observability`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Concern | Code | Test |
 |---|---|---|
 | Observation API (timer + span + logs in one) | `payment/PaymentService` (`Observation.createNotStarted(...).observe(...)`) | timer counts per error tag, span attributes, error status |

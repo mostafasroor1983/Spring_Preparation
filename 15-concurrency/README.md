@@ -2,6 +2,8 @@
 
 **Package:** `com.fintech.concurrency` · **Run:** `mvn -q test -pl 15-concurrency`
 
+**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+
 | Topic | Code | Test |
 |---|---|---|
 | CompletableFuture fan-out | `async/FxQuoteService` (dedicated executor, `completeOnTimeout`, `exceptionally`, `allOf`, `thenCombine`, hedged `firstQuote`) | parallel latency, slow/failing providers dropped, error propagation, backpressure |
