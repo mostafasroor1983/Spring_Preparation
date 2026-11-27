@@ -1,11 +1,11 @@
 package com.fintech.rest;
 
-import com.fintech.rest.api.PaymentController;
-import com.fintech.rest.api.dto.PaymentResponse;
-import com.fintech.rest.error.BusinessRuleException;
-import com.fintech.rest.error.GlobalExceptionHandler;
-import com.fintech.rest.error.PaymentNotFoundException;
-import com.fintech.rest.service.PaymentService;
+import com.fintech.rest.p04_web.PaymentController;
+import com.fintech.rest.p02_domain.Payment;
+import com.fintech.rest.p02_domain.BusinessRuleException;
+import com.fintech.rest.p04_web.GlobalExceptionHandler;
+import com.fintech.rest.p02_domain.PaymentNotFoundException;
+import com.fintech.rest.p03_service.PaymentService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
@@ -41,7 +41,7 @@ class PaymentControllerWebMvcTest {
     @Test
     void createReturns201WithLocation() throws Exception {
         UUID id = UUID.randomUUID();
-        when(paymentService.create(any(), eq("key-12345678"))).thenReturn(new PaymentResponse(id, "ACC-1", "ACC-2",
+        when(paymentService.create(any(), eq("key-12345678"))).thenReturn(new Payment(id, "ACC-1", "ACC-2",
                 new BigDecimal("125.5000"), "USD", "inv-42", "ACCEPTED", Instant.parse("2024-01-01T00:00:00Z")));
 
         mvc.perform(post("/api/v1/payments").contentType(MediaType.APPLICATION_JSON)

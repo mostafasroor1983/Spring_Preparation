@@ -23,7 +23,7 @@ Coordinating N instances needs a few primitives:
 
 ## 2. Core concepts in depth
 
-### 2.1 Locks and fencing (`lock/`)
+### 2.1 Locks and fencing (`p01_lock/`)
 
 ```
 Client A: acquire → token 33 ...... GC pause 40 s (TTL 30 s expires) ...... write(token 33) ✗ rejected
@@ -49,7 +49,7 @@ if redis.call('GET', KEYS[1]) == ARGV[1] then return redis.call('DEL', KEYS[1]) 
 
 **Redlock** (acquire on a majority of independent Redis masters) does **not** solve the pause problem. It also depends on bounded clock drift, which is Kleppmann's critique. For correctness, use consensus systems (ZooKeeper zxid, etcd revision) that provide fencing tokens natively, or a DB row with a version.
 
-### 2.2 Lease-based leader election (`leader/LeaseLeaderElector`)
+### 2.2 Lease-based leader election (`p02_leader/LeaseLeaderElector`)
 
 ```sql
 leader_lease(name PK, holder, expires_at, fence)
@@ -67,7 +67,7 @@ resign(me): UPDATE SET expires_at = EPOCH WHERE holder = me   -- expire, never d
 - The leader heartbeats (renews) at about TTL/3. If a renew fails, it must **stop acting immediately**. Use the fence on every side effect.
 - **Kubernetes equivalent:** `coordination.k8s.io/v1 Lease` objects (`holderIdentity`, `leaseDurationSeconds`, `renewTime`), used by controllers and by Spring Cloud Kubernetes leader election.
 
-### 2.3 ShedLock (`shedlock/`)
+### 2.3 ShedLock (`p03_shedlock/`)
 
 ```java
 @Scheduled(cron = "0 0 2 * * *")
@@ -82,7 +82,7 @@ public void run() { ... }
 - **Semantics:** at most once per trigger. If the holder dies mid-run, that run is simply lost, so jobs must be **idempotent and restartable**, for example by processing unsettled rows rather than "today's" rows.
 - **ShedLock vs leader election:** ShedLock suits periodic jobs. Leader election suits a continuously running singleton such as an outbox relay.
 
-### 2.4 Consistent hashing (`hashing/ConsistentHashRing`)
+### 2.4 Consistent hashing (`p04_hashing/ConsistentHashRing`)
 
 ```
 ring: sorted map hash → node, each node placed at V virtual points (e.g. 160)
@@ -95,7 +95,7 @@ replicas(key) = next R distinct nodes clockwise
 - **Used in** Cassandra and DynamoDB partitioning, memcached clients (ketama), Envoy's ring-hash load balancer, and sticky routing.
 - **Alternatives:** rendezvous (HRW) hashing, which needs no ring and has simple weighting, and jump consistent hash.
 
-### 2.5 Rate limiting (`ratelimit/`)
+### 2.5 Rate limiting (`p05_ratelimit/`)
 
 **Token bucket:**
 
@@ -124,12 +124,12 @@ on request: tokens = min(C, tokens + (now - last) * r); last = now
 
 | Class | Concept | Test |
 |---|---|---|
-| `lock/LockStore`, `InMemoryLockStore`, `RedisLockStore`, `LockConfig` | TTL lock + fence, owner-only release | `FencedLockTest`, `RedisCoordinationTest` |
-| `lock/FencedStorage` | Rejects stale tokens | `failureInjection_pausedClient...` |
-| `leader/LeaseLeaderElector` | DB lease, monotonic fence | `LeaderElectionAndShedLockTest` |
-| `shedlock/ShedLockConfig`, `SettlementBatchJob` | Cluster-wide cron | `shedLockRunsTheJobOnOnlyOneInstanceAtATime` |
-| `hashing/ConsistentHashRing` | Ring + vnodes + replicas | `HashingAndRateLimitTest` |
-| `ratelimit/TokenBucketRateLimiter`, `RedisTokenBucket` | Local and distributed token bucket | `HashingAndRateLimitTest`, `RedisCoordinationTest` |
+| `p01_lock/LockStore`, `InMemoryLockStore`, `RedisLockStore`, `LockConfig` | TTL lock + fence, owner-only release | `FencedLockTest`, `RedisCoordinationTest` |
+| `p01_lock/FencedStorage` | Rejects stale tokens | `failureInjection_pausedClient...` |
+| `p02_leader/LeaseLeaderElector` | DB lease, monotonic fence | `LeaderElectionAndShedLockTest` |
+| `p03_shedlock/ShedLockConfig`, `SettlementBatchJob` | Cluster-wide cron | `shedLockRunsTheJobOnOnlyOneInstanceAtATime` |
+| `p04_hashing/ConsistentHashRing` | Ring + vnodes + replicas | `HashingAndRateLimitTest` |
+| `p05_ratelimit/TokenBucketRateLimiter`, `RedisTokenBucket` | Local and distributed token bucket | `HashingAndRateLimitTest`, `RedisCoordinationTest` |
 
 ---
 

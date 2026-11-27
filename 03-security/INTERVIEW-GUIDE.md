@@ -124,12 +124,12 @@ public Balance balanceOf(String owner) { ... }
 
 | File | Concept | Tests |
 |---|---|---|
-| `config/SecurityConfig` | 3 ordered chains, method security, encoder, users | `RbacTest`, `OAuth2ResourceServerTest`, `MtlsTest` |
-| `jwt/JwtService` | Issue and verify, skew, issuer, `jti` | `JwtServiceTest` (5) |
-| `jwt/JwtAuthenticationFilter` | `OncePerRequestFilter` that populates the context | `garbageTokenIs401`, `tellerCanReadPaymentsButNotAdmin` |
-| `jwt/JwtKeyConfig`, `JwtProperties` | Key from env var, ephemeral fallback | (startup) |
-| `service/AccountService` | `@PreAuthorize` ownership | `methodSecurityOwnershipCheck`, `freezeRequiresAdminAtMethodLevel` |
-| `api/AuthController` | Login, token issuance | `loginIssuesTokenAndRejectsBadPassword` |
+| `p02_config/SecurityConfig` | 3 ordered chains, method security, encoder, users | `RbacTest`, `OAuth2ResourceServerTest`, `MtlsTest` |
+| `p01_jwt/JwtService` | Issue and verify, skew, issuer, `jti` | `JwtServiceTest` (5) |
+| `p01_jwt/JwtAuthenticationFilter` | `OncePerRequestFilter` that populates the context | `garbageTokenIs401`, `tellerCanReadPaymentsButNotAdmin` |
+| `p01_jwt/JwtKeyConfig`, `JwtProperties` | Key from env var, ephemeral fallback | (startup) |
+| `p03_service/AccountService` | `@PreAuthorize` ownership | `methodSecurityOwnershipCheck`, `freezeRequiresAdminAtMethodLevel` |
+| `p04_api/AuthController` | Login, token issuance | `loginIssuesTokenAndRejectsBadPassword` |
 | `test/.../TestCertificates` | BouncyCastle PKI at test time | `MtlsTest` |
 
 ---

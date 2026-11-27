@@ -2,19 +2,19 @@
 
 **Package:** `com.fintech.scaling` · **Run:** `mvn -q test -pl 08-data-scaling`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 Everything runs in-process (H2 databases created on the fly, Caffeine, a single-thread projection bus) so each
 pattern's *behaviour* is testable without infrastructure.
 
 | Pattern | Code | Test shows |
 |---|---|---|
-| Event sourcing | `eventsourcing/*`: `WalletAggregate` (left fold), `EventStore` (PK = optimistic lock), snapshots every 10 | replay rebuilds state, invariants vs replayed state, concurrent appends conflict, snapshot bounds replay cost |
-| CQRS | `cqrs/*`: command handler -> events -> async `ProjectionBus` -> `WalletBalanceProjection`; two read paths | projection lags then converges; replay read is always right |
-| Sharding | `sharding/*`: hash-mod router over N H2 DBs, scatter-gather, resharding cost | uniform spread, lookups need the shard key, adding a shard moves ~80% of keys |
-| Read replicas | `replica/*`: `AbstractRoutingDataSource` keyed on `readOnly`, simulated lag, read-your-writes guard, health fallback | stale read after write, RYW fixes it, replica-down degrades to primary |
-| Multi-tenancy | `tenancy/*`: Hibernate `@TenantId` + `CurrentTenantIdentifierResolver` | tenant isolation even by primary key, fail-closed without tenant |
-| Caching | `caching/FxRateService`: `@Cacheable(sync=true)`, `@CachePut`, `@CacheEvict`, Caffeine TTL + stats | hits/misses/TTL, write-through, exceptions not cached, stampede collapse |
+| Event sourcing | `p05_eventsourcing/*`: `WalletAggregate` (left fold), `EventStore` (PK = optimistic lock), snapshots every 10 | replay rebuilds state, invariants vs replayed state, concurrent appends conflict, snapshot bounds replay cost |
+| CQRS | `p06_cqrs/*`: command handler -> events -> async `ProjectionBus` -> `WalletBalanceProjection`; two read paths | projection lags then converges; replay read is always right |
+| Sharding | `p03_sharding/*`: hash-mod router over N H2 DBs, scatter-gather, resharding cost | uniform spread, lookups need the shard key, adding a shard moves ~80% of keys |
+| Read replicas | `p02_replica/*`: `AbstractRoutingDataSource` keyed on `readOnly`, simulated lag, read-your-writes guard, health fallback | stale read after write, RYW fixes it, replica-down degrades to primary |
+| Multi-tenancy | `p04_tenancy/*`: Hibernate `@TenantId` + `CurrentTenantIdentifierResolver` | tenant isolation even by primary key, fail-closed without tenant |
+| Caching | `p01_caching/FxRateService`: `@Cacheable(sync=true)`, `@CachePut`, `@CacheEvict`, Caffeine TTL + stats | hits/misses/TTL, write-through, exceptions not cached, stampede collapse |
 
 ## Decision guide
 

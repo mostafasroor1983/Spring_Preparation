@@ -1,6 +1,6 @@
 package com.fintech.security;
 
-import com.fintech.security.jwt.JwtService;
+import com.fintech.security.p01_jwt.JwtService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

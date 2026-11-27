@@ -2,17 +2,17 @@
 
 **Package:** `com.fintech.integrity` · **Run:** `mvn -q test -pl 07-transaction-integrity`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Concern | Code | Test |
 |---|---|---|
-| Double-entry, atomic debit+credit | `ledger/LedgerService`, `JournalEntry.balanced()`, `LedgerAccount.apply` | `DoubleEntryLedgerTest` |
+| Double-entry, atomic debit+credit | `p03_ledger/LedgerService`, `JournalEntry.balanced()`, `LedgerAccount.apply` | `DoubleEntryLedgerTest` |
 | Immutable ledger | `@Immutable` + `updatable=false` on `JournalEntry`/`Posting`, unique idempotency key | `DoubleEntryLedgerTest` |
-| Idempotency keys | `idempotency/IdempotencyService` (reserve -> execute+complete -> release on failure) | `IdempotencyTest` incl. 12 concurrent duplicates and failure injection |
-| Audit trail | `audit/AuditService` hash chain, MANDATORY propagation | `AuditTrailAndReconciliationTest` (tamper detection) |
-| Reconciliation | `reconciliation/ReconciliationService` (journal balance, account vs postings, trial balance) | `AuditTrailAndReconciliationTest` (drift injection) |
-| 2PC vs saga | `twopc/TwoPhaseCoordinator`, `SagaOrchestrator` | `TwoPcVsSagaTest` (coordinator crash leaves locks; saga compensates in reverse) |
-| Exactly-once effects | `effects/EffectProcessor` (processed-message table in the same tx) | `ExactlyOnceEffectsTest` |
+| Idempotency keys | `p05_idempotency/IdempotencyService` (reserve -> execute+complete -> release on failure) | `IdempotencyTest` incl. 12 concurrent duplicates and failure injection |
+| Audit trail | `p02_audit/AuditService` hash chain, MANDATORY propagation | `AuditTrailAndReconciliationTest` (tamper detection) |
+| Reconciliation | `p04_reconciliation/ReconciliationService` (journal balance, account vs postings, trial balance) | `AuditTrailAndReconciliationTest` (drift injection) |
+| 2PC vs saga | `p07_twopc/TwoPhaseCoordinator`, `SagaOrchestrator` | `TwoPcVsSagaTest` (coordinator crash leaves locks; saga compensates in reverse) |
+| Exactly-once effects | `p06_effects/EffectProcessor` (processed-message table in the same tx) | `ExactlyOnceEffectsTest` |
 
 ## Double-entry in 60 seconds
 

@@ -1,6 +1,6 @@
 # P03: Verify PSP webhooks
 
-**Code:** `src/main/java/com/fintech/problems/p03/WebhookVerifier.java` · **Test:** `src/test/java/com/fintech/problems/p03/WebhookVerifierTest.java`
+**Code:** `src/main/java/com/fintech/problems/p03_webhook_signature/WebhookVerifier.java` · **Test:** `src/test/java/com/fintech/problems/p03_webhook_signature/WebhookVerifierTest.java`
 
 ## Problem
 

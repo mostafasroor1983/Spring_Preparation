@@ -1,9 +1,9 @@
 package com.fintech.integrity;
 
-import com.fintech.integrity.effects.EffectProcessor;
-import com.fintech.integrity.effects.EffectProcessor.PaymentReceived;
-import com.fintech.integrity.ledger.AccountType;
-import com.fintech.integrity.ledger.LedgerService;
+import com.fintech.integrity.p06_effects.EffectProcessor;
+import com.fintech.integrity.p06_effects.EffectProcessor.PaymentReceived;
+import com.fintech.integrity.p03_ledger.AccountType;
+import com.fintech.integrity.p03_ledger.LedgerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

@@ -1,8 +1,8 @@
 package com.fintech.microservices;
 
-import com.fintech.microservices.payments.acl.CoreBankingAntiCorruptionLayer;
-import com.fintech.microservices.payments.acl.LegacyCoreBanking;
-import com.fintech.microservices.payments.domain.Account;
+import com.fintech.microservices.p02_payments.p03_acl.CoreBankingAntiCorruptionLayer;
+import com.fintech.microservices.p02_payments.p03_acl.LegacyCoreBanking;
+import com.fintech.microservices.p02_payments.p01_domain.Account;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

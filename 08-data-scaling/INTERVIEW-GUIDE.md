@@ -31,7 +31,7 @@ Event sourcing fits ledgers naturally: the event log *is* the audit trail, and y
 
 ## 2. Core concepts in depth
 
-### 2.1 Event sourcing (`eventsourcing/`)
+### 2.1 Event sourcing (`p05_eventsourcing/`)
 
 ```
 command → load aggregate (snapshot + replay events since) → check invariants → new events
@@ -45,7 +45,7 @@ state   = foldLeft(initial, events, apply)
 - **Schema evolution.** Events are immutable. Use *upcasters* to transform old event versions on read, add fields with defaults, and never change what a past event meant.
 - **GDPR vs immutability.** Crypto-shredding: encrypt personal data per subject, then delete the key.
 
-### 2.2 CQRS (`cqrs/`)
+### 2.2 CQRS (`p06_cqrs/`)
 
 ```
 WalletCommandHandler ──events──▶ EventStore
@@ -63,7 +63,7 @@ WalletQueryService: balanceFromProjection()  (fast, eventually consistent)
 
 **Use the strongly consistent path for decisions**, such as an overdraft check, and the projection for display.
 
-### 2.3 Sharding (`sharding/`)
+### 2.3 Sharding (`p03_sharding/`)
 
 - **`ShardRouter`** computes `CRC32(key) % N`. The spread is uniform (`rowsAreSpreadAcrossShardsAndPointLookupsStayLocal`).
 - **`ShardedAccountStore`** keeps point lookups on one shard. Queries without the shard key **scatter-gather** to all shards.
@@ -76,7 +76,7 @@ WalletQueryService: balanceFromProjection()  (fast, eventually consistent)
 
 **Hot keys.** One giant merchant overloads its shard. Split it into sub-accounts, or give it a dedicated shard.
 
-### 2.4 Read replicas (`replica/`)
+### 2.4 Read replicas (`p02_replica/`)
 
 ```java
 class ReplicaRoutingDataSource extends AbstractRoutingDataSource {
@@ -95,7 +95,7 @@ class ReplicaRoutingDataSource extends AbstractRoutingDataSource {
 - **Replica down** means reads fall back to the primary (`failureInjection_replicaDownDegradesReadsToPrimary`). Make sure the primary can absorb that load.
 - **Gotcha found while building.** `DataSourceTransactionManager` obtains the connection *before* it publishes the read-only flag. The router therefore always saw `readOnly=false`. `LazyConnectionDataSourceProxy` defers the physical connection to the first statement, when the flag is known.
 
-### 2.5 Multi-tenancy (`tenancy/`)
+### 2.5 Multi-tenancy (`p04_tenancy/`)
 
 | Model | Isolation | Cost | Ops |
 |---|---|---|---|
@@ -113,7 +113,7 @@ class ReplicaRoutingDataSource extends AbstractRoutingDataSource {
 - **`em.find()` by primary key is not tenant-filtered** in Hibernate 6.3. `TenantAccountRepository.findByIdForCurrentTenant` adds the guard (`tenantsNeverSeeEachOthersRows`).
 - Defence in depth: PostgreSQL Row-Level Security, with `SET app.tenant_id` per transaction.
 
-### 2.6 Caching (`caching/FxRateService`)
+### 2.6 Caching (`p01_caching/FxRateService`)
 
 ```java
 @Cacheable(cacheNames = "fx", key = "#pair", sync = true)  rate(pair)      // cache-aside + stampede protection

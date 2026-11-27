@@ -1,7 +1,7 @@
 package com.fintech.resilience;
 
-import com.fintech.resilience.psp.FakePsp;
-import com.fintech.resilience.psp.ResilientPaymentService;
+import com.fintech.resilience.p01_psp.FakePsp;
+import com.fintech.resilience.p01_psp.ResilientPaymentService;
 import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerRegistry;
 import org.junit.jupiter.api.BeforeEach;

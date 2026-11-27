@@ -1,6 +1,6 @@
 # P09: Bank statement reconciliation
 
-**Code:** `src/main/java/com/fintech/problems/p09/StatementReconciler.java` · **Test:** `src/test/java/com/fintech/problems/p09/StatementReconcilerTest.java`
+**Code:** `src/main/java/com/fintech/problems/p09_reconciliation/StatementReconciler.java` · **Test:** `src/test/java/com/fintech/problems/p09_reconciliation/StatementReconcilerTest.java`
 
 ## Problem
 

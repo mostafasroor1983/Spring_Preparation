@@ -2,7 +2,7 @@
 
 **Package:** `com.fintech.cicd` · **Run:** `mvn -q test -pl 18-cicd` · Pipeline: `.github/workflows/ci.yml` (repo root)
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Piece | What it shows | Test |
 |---|---|---|

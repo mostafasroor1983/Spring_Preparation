@@ -1,6 +1,6 @@
 package com.fintech.internals;
 
-import com.fintech.internals.lifecycle.*;
+import com.fintech.internals.p01_lifecycle.*;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;

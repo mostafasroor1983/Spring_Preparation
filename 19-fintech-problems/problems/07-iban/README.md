@@ -1,6 +1,6 @@
 # P07: IBAN validation
 
-**Code:** `src/main/java/com/fintech/problems/p07/Iban.java` · **Test:** `src/test/java/com/fintech/problems/p07/IbanTest.java`
+**Code:** `src/main/java/com/fintech/problems/p07_iban/Iban.java` · **Test:** `src/test/java/com/fintech/problems/p07_iban/IbanTest.java`
 
 ## Problem
 

@@ -2,20 +2,20 @@
 
 **Package:** `com.fintech.microservices` · **Run:** `mvn -q test -pl 13-microservice-patterns` · Gateway: `mvn test -pl 13-microservice-patterns -Pgateway`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 Several Spring Boot apps run **in one JVM on random ports**, each scanning only its own package and loading `application.yml` plus its own `<app>.yml` (`spring.config.name=application,<app>`).
 
 | Pattern | Code | Test |
 |---|---|---|
 | Service discovery (Eureka) | in-process Eureka server (`eurekatest`), provider + consumer as Eureka clients | `EurekaDiscoveryTest` |
-| Declarative client (Feign) + client-side LB | `payments/client/LedgerClient`, `LedgerClientConfig` (error decoder), timeouts in `payments.yml` | `FeignBffStranglerTest` |
+| Declarative client (Feign) + client-side LB | `p02_payments/p02_client/LedgerClient`, `LedgerClientConfig` (error decoder), timeouts in `payments.yml` | `FeignBffStranglerTest` |
 | API gateway | Spring Cloud Gateway Server MVC, routes from properties (path predicate, StripPrefix, AddRequestHeader) | `ApiGatewayTest` (`@Tag("gateway")`, `-Pgateway`) |
-| BFF | `payments/bff/MobileBffController` (parallel fan-out, screen-shaped payload, graceful degradation) | BFF tests incl. failing and slow downstream |
+| BFF | `p02_payments/p04_bff/MobileBffController` (parallel fan-out, screen-shaped payload, graceful degradation) | BFF tests incl. failing and slow downstream |
 | Config server | in-process Config Server (native backend) + `spring.config.import=configserver:` | `ConfigServerTest` |
-| Strangler fig | `payments/strangler/*` (config-driven, sticky percentage rollout, facade) | `stranglerRoutesByMigrationPlanStickyPerCustomer` |
-| Sidecar / ambassador | `sidecar/SidecarProxy` (correlation id, timeout, idempotent-only retry, 502/504 mapping) | `SidecarProxyTest` |
-| Anti-corruption layer | `payments/acl/*` (legacy codes, minor units, status letters, dates -> domain) | `AntiCorruptionLayerTest` |
+| Strangler fig | `p02_payments/p05_strangler/*` (config-driven, sticky percentage rollout, facade) | `stranglerRoutesByMigrationPlanStickyPerCustomer` |
+| Sidecar / ambassador | `p03_sidecar/SidecarProxy` (correlation id, timeout, idempotent-only retry, 502/504 mapping) | `SidecarProxyTest` |
+| Anti-corruption layer | `p02_payments/p03_acl/*` (legacy codes, minor units, status letters, dates -> domain) | `AntiCorruptionLayerTest` |
 | Consumer-driven contracts | JSON contracts in `src/test/resources/contracts/ledger`, verified by provider, stubbed for consumer | `LedgerProviderContractTest`, `PaymentsConsumerContractTest` |
 
 ## Gotchas found while writing the tests

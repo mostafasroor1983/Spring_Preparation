@@ -1,7 +1,7 @@
 package com.fintech.coordination;
 
-import com.fintech.coordination.hashing.ConsistentHashRing;
-import com.fintech.coordination.ratelimit.TokenBucketRateLimiter;
+import com.fintech.coordination.p04_hashing.ConsistentHashRing;
+import com.fintech.coordination.p05_ratelimit.TokenBucketRateLimiter;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;

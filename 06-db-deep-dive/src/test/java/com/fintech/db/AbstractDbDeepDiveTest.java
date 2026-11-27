@@ -1,13 +1,13 @@
 package com.fintech.db;
 
-import com.fintech.db.chaos.ChaosDataSource;
-import com.fintech.db.domain.Account;
-import com.fintech.db.domain.Customer;
-import com.fintech.db.domain.WorkItem;
-import com.fintech.db.repo.AccountRepository;
-import com.fintech.db.repo.CustomerRepository;
-import com.fintech.db.repo.WorkItemRepository;
-import com.fintech.db.service.*;
+import com.fintech.db.p04_chaos.ChaosDataSource;
+import com.fintech.db.p01_domain.Account;
+import com.fintech.db.p01_domain.Customer;
+import com.fintech.db.p01_domain.WorkItem;
+import com.fintech.db.p02_repo.AccountRepository;
+import com.fintech.db.p02_repo.CustomerRepository;
+import com.fintech.db.p02_repo.WorkItemRepository;
+import com.fintech.db.p03_service.*;
 import com.zaxxer.hikari.HikariDataSource;
 import jakarta.persistence.EntityManagerFactory;
 import org.hibernate.SessionFactory;
@@ -32,7 +32,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 
-import static com.fintech.db.service.IsolationDemoService.await;
+import static com.fintech.db.p03_service.IsolationDemoService.await;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 

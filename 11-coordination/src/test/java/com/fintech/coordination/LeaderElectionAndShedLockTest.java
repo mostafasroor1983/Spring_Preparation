@@ -1,7 +1,7 @@
 package com.fintech.coordination;
 
-import com.fintech.coordination.leader.LeaseLeaderElector;
-import com.fintech.coordination.shedlock.SettlementBatchJob;
+import com.fintech.coordination.p02_leader.LeaseLeaderElector;
+import com.fintech.coordination.p03_shedlock.SettlementBatchJob;
 import net.javacrumbs.shedlock.core.DefaultLockingTaskExecutor;
 import net.javacrumbs.shedlock.core.LockConfiguration;
 import net.javacrumbs.shedlock.core.LockProvider;

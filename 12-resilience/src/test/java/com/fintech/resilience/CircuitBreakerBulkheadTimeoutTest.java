@@ -1,6 +1,6 @@
 package com.fintech.resilience;
 
-import com.fintech.resilience.psp.PspUnavailableException;
+import com.fintech.resilience.p01_psp.PspUnavailableException;
 import io.github.resilience4j.bulkhead.Bulkhead;
 import io.github.resilience4j.bulkhead.BulkheadConfig;
 import io.github.resilience4j.bulkhead.BulkheadFullException;

@@ -13,6 +13,7 @@ Maven multi-module repo `com.fintech.interview:spring-boot-interview-prep:1.0.0`
 | One test | `mvn -q test -pl 07-transaction-integrity -Dtest=IdempotencyTest` |
 | Coverage report | `mvn test` then open `<module>/target/site/jacoco/index.html` |
 | Regenerate system-design docs/SVGs | `python3 21-system-design/generate_designs.py 21-system-design` |
+| Regenerate / check study order | `python3 tools/study-order/generate.py` (`--check` in CI) |
 
 Build with **JDK 17** (`export JAVA_HOME=$(/usr/libexec/java_home -v 17)`). JDK 21 also works and additionally runs the virtual-thread test in module 15.
 
@@ -43,6 +44,17 @@ Build with **JDK 17** (`export JAVA_HOME=$(/usr/libexec/java_home -v 17)`). JDK 
 | 21 | `21-system-design` | `com.fintech.systemdesign` | 10 RESHADED designs + SVGs, capacity estimator, doc validation tests |
 
 Every module has `README.md` (quick reference: trade-offs + interview Q&A), `INTERVIEW-GUIDE.md` (deep-dive study guide: pitch, concepts tied to code and tests, pitfalls, graded Q&A, drills; indexed in root `INTERVIEW-GUIDES.md`), `src/main/resources/application.yml`, and JUnit 5 tests. When code changes, keep both docs in sync with the class and test names they cite. Failure-injection tests are named `failureInjection_*` (modules 06-12 and others).
+
+## Package numbering (dependency order)
+
+Packages below each module root are named `pNN_topic` (nested: `p02_payments.p05_strangler` = 02.05), numbered 01..N without gaps, in topological order of their dependencies. Full rules: `STUDY-ROADMAP.md`; per module: `<module>/STUDY-ORDER.md`.
+
+- A package may depend only on lower-numbered packages (compared at the first level where the paths differ), never on its module root or an ancestor. Module roots hold only `*Application` and wiring (`ClockConfig`).
+- Need a shared type in an early package? Put it in the earliest numbered package that needs it (e.g. 07 `p01_support`), never in the root.
+- New package or moved class: add it to `tools/study-order/curriculum.py` (title, concept prerequisites, stage, checkpoint), then run the generator. It refuses to write while a rule is broken.
+- `package-info.java` and `STUDY-ORDER.md`/`STUDY-ROADMAP.md` are generated: do not edit by hand.
+- Enforced by `18-cicd` `PackageDagTest` (every `mvn test`) and the `study-order` CI job.
+- Test-only packages outside the module root (`com.fintech.fixtures`, `com.fintech.eurekatest`, `configtest`, `gatewaytest`) stay unnumbered: they must stay outside component scanning.
 
 ## Pinned versions (root `pom.xml`)
 
@@ -88,3 +100,4 @@ Deviations from the original brief (forced by the Spring 6.2.7 pin):
 - Idempotency reservations carry an owner token: stale ones are taken over, completion is fenced, release deletes only own IN_PROGRESS rows, so in-doubt commits replay instead of repeating (07).
 - Live-coding `Bank`: reserve the transfer id before taking account locks; a re-check under the locks misses the same id on a different account pair (20).
 - Name the Kafka DLT explicitly in `DeadLetterPublishingRecoverer`: newer Spring Kafka defaults to `<topic>-dlt` instead of `<topic>.DLT` (09).
+- Renumbering packages: nested-type references inside JPQL strings (`com.fintech.testing.p01_domain.Payment$Status`) are not seen by the compiler; grep for `$` FQNs after moving entities (17).

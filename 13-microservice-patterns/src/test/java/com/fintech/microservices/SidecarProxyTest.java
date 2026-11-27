@@ -1,6 +1,6 @@
 package com.fintech.microservices;
 
-import com.fintech.microservices.sidecar.SidecarProxy;
+import com.fintech.microservices.p03_sidecar.SidecarProxy;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;

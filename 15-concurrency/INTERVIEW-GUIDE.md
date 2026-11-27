@@ -75,7 +75,7 @@ new ThreadPoolExecutor(core, max, keepAlive, SECONDS,
   - I/O-bound work: `cores × (1 + wait/compute)`. In practice it is bounded by downstream capacity (the DB pool).
 - **Never block `ForkJoinPool.commonPool()`.** It is JVM-wide, sized to the cores, and shared with parallel streams.
 
-### 2.4 `CompletableFuture` (`async/FxQuoteService`, `CompletableFutureTest`)
+### 2.4 `CompletableFuture` (`p03_async/FxQuoteService`, `CompletableFutureTest`)
 
 ```java
 List<CompletableFuture<Optional<Quote>>> calls = providers.stream()
@@ -110,7 +110,7 @@ CompletableFuture.allOf(calls.toArray(CompletableFuture[]::new))
 
 **`join()` vs `get()`:** `join` throws an unchecked `CompletionException`. `get` throws checked `ExecutionException` and `InterruptedException`. **`cancel(true)` does not interrupt** the running task in a `CompletableFuture`.
 
-### 2.5 Virtual threads (`vthreads/VirtualThreads`, Java 21)
+### 2.5 Virtual threads (`p04_vthreads/VirtualThreads`, Java 21)
 
 - **Cheap.** A few KB on the heap. Millions are possible. A blocking call *unmounts* the virtual thread from its carrier, which is a platform thread in a ForkJoinPool.
 - **`tenThousandBlockingTasksFinishInAboutOneSleepOnVirtualThreads`** proves that 10k tasks sleeping 100 ms each finish in about 100 ms. The repo targets `--release 17`, so `Executors.newVirtualThreadPerTaskExecutor()` is called **reflectively**. The test is skipped on JDK 17, and `fallbackOnJava17IsABoundedPlatformPool` covers the fallback.
@@ -122,7 +122,7 @@ CompletableFuture.allOf(calls.toArray(CompletableFuture[]::new))
   - Huge `ThreadLocal`s × millions of threads means memory pressure. Look at `ScopedValue`.
   - There is **no gain** for CPU-bound work.
 
-### 2.6 Deadlock-safe transfers (`transfer/TransferService`, `DeadlockSafeTransferTest`)
+### 2.6 Deadlock-safe transfers (`p02_transfer/TransferService`, `DeadlockSafeTransferTest`)
 
 ```java
 // naive: lock(from) then lock(to)  → T1: A→B, T2: B→A ⇒ deadlock
@@ -148,12 +148,12 @@ The same principle applies in databases: lock rows in id order (module 06).
 
 | Class | Concept |
 |---|---|
-| `safety/Counters` | Unsafe, synchronized, atomic and adder counters |
-| `safety/DailyLimitTracker` | Check-then-act bug vs `compute` |
-| `safety/Money` | Immutable value |
-| `async/FxQuoteService` | Fan-out, timeouts, hedging, dedicated executor |
-| `vthreads/VirtualThreads` | Reflective virtual-thread executor with fallback |
-| `transfer/Account`, `TransferService` | Naive, ordered and tryLock strategies |
+| `p01_safety/Counters` | Unsafe, synchronized, atomic and adder counters |
+| `p01_safety/DailyLimitTracker` | Check-then-act bug vs `compute` |
+| `p01_safety/Money` | Immutable value |
+| `p03_async/FxQuoteService` | Fan-out, timeouts, hedging, dedicated executor |
+| `p04_vthreads/VirtualThreads` | Reflective virtual-thread executor with fallback |
+| `p02_transfer/Account`, `TransferService` | Naive, ordered and tryLock strategies |
 
 ---
 

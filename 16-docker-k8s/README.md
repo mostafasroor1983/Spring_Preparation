@@ -2,7 +2,7 @@
 
 **Package:** `com.fintech.platform` · **Run:** `mvn -q test -pl 16-docker-k8s` · Image: `docker build -f 16-docker-k8s/docker/Dockerfile .` or `mvn -pl 16-docker-k8s spring-boot:build-image`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Artifact | Purpose | Verified by |
 |---|---|---|

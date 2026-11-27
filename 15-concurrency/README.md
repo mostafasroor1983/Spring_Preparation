@@ -2,14 +2,14 @@
 
 **Package:** `com.fintech.concurrency` · **Run:** `mvn -q test -pl 15-concurrency`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Topic | Code | Test |
 |---|---|---|
-| CompletableFuture fan-out | `async/FxQuoteService` (dedicated executor, `completeOnTimeout`, `exceptionally`, `allOf`, `thenCombine`, hedged `firstQuote`) | parallel latency, slow/failing providers dropped, error propagation, backpressure |
-| Virtual threads | `vthreads/VirtualThreads` (reflective on `--release 17`, Java 21 runtime) | 10,000 blocking tasks in ~1 sleep; skipped on a Java 17 runtime |
-| Thread-safety | `safety/Counters`, `DailyLimitTracker` (check-then-act vs `compute`), immutable `Money` | lost updates, limit overrun under race, atomic per-key ops |
-| Deadlock-safe transfer | `transfer/TransferService` (naive, ordered, tryLock + backoff) | deadlock detected via `ThreadMXBean`, 320k random ordered transfers conserve money |
+| CompletableFuture fan-out | `p03_async/FxQuoteService` (dedicated executor, `completeOnTimeout`, `exceptionally`, `allOf`, `thenCombine`, hedged `firstQuote`) | parallel latency, slow/failing providers dropped, error propagation, backpressure |
+| Virtual threads | `p04_vthreads/VirtualThreads` (reflective on `--release 17`, Java 21 runtime) | 10,000 blocking tasks in ~1 sleep; skipped on a Java 17 runtime |
+| Thread-safety | `p01_safety/Counters`, `DailyLimitTracker` (check-then-act vs `compute`), immutable `Money` | lost updates, limit overrun under race, atomic per-key ops |
+| Deadlock-safe transfer | `p02_transfer/TransferService` (naive, ordered, tryLock + backoff) | deadlock detected via `ThreadMXBean`, 320k random ordered transfers conserve money |
 
 **Java 17 vs virtual threads:** the stack pins Java 17 and virtual threads are Java 21. The code compiles against the 17 API and calls `Executors.newVirtualThreadPerTaskExecutor()` reflectively when the runtime is 21+. The virtual-thread test is skipped under JDK 17 and passes under a JDK 21 runtime (`JAVA_HOME=<jdk21> mvn -q test -pl 15-concurrency`).
 

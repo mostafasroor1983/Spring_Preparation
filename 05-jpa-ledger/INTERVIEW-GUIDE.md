@@ -109,11 +109,11 @@ spring:
 | File | Concept | Test |
 |---|---|---|
 | `db/migration/V1..V3` | Schema, constraints, seed | `flywayAppliedAllMigrationsAndHibernateValidatedTheMapping` |
-| `domain/Account` | Rich entity, `@Version`, invariants in methods (`debit` checks funds and status) | `overdraftIsRejectedAndNothingIsWritten`, `staleVersionUpdateIsRejected` |
-| `domain/LedgerEntry` | `@Immutable`, `balance_after` | `ledgerEntriesAreImmutable`, `creditAndDebitAppendLedgerLinesWithBalanceAfter` |
-| `repo/AccountRepository` | Derived query, `PESSIMISTIC_WRITE` | `pessimisticFinderReturnsTheRow` |
-| `repo/LedgerEntryRepository` | JPQL `CASE` aggregate `netMovement` | `LedgerService.reconciles` |
-| `service/LedgerService` | One transaction: update + insert | `LedgerJpaTest` |
+| `p01_domain/Account` | Rich entity, `@Version`, invariants in methods (`debit` checks funds and status) | `overdraftIsRejectedAndNothingIsWritten`, `staleVersionUpdateIsRejected` |
+| `p01_domain/LedgerEntry` | `@Immutable`, `balance_after` | `ledgerEntriesAreImmutable`, `creditAndDebitAppendLedgerLinesWithBalanceAfter` |
+| `p02_repo/AccountRepository` | Derived query, `PESSIMISTIC_WRITE` | `pessimisticFinderReturnsTheRow` |
+| `p02_repo/LedgerEntryRepository` | JPQL `CASE` aggregate `netMovement` | `LedgerService.reconciles` |
+| `p03_service/LedgerService` | One transaction: update + insert | `LedgerJpaTest` |
 | (DB constraint) | `UNIQUE(account_id, reference)` | `duplicateReferenceIsBlockedByUniqueConstraint` |
 
 **Slices:** `AccountRepositorySliceTest` uses `@DataJpaTest`. That loads only JPA, Flyway and an embedded DB, and runs each test in a rolled-back transaction. `versionStartsAtZeroAndIncrementsOnFlush` shows that you need `flush()` to see SQL effects inside such a test.

@@ -1,5 +1,7 @@
 package com.fintech.systemdesign;
 
+import com.fintech.systemdesign.p01_capacity.CapacityEstimator;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;

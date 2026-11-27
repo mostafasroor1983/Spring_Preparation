@@ -1,6 +1,6 @@
 # P20: Distributed unique ids
 
-**Code:** `src/main/java/com/fintech/problems/p20/SnowflakeIdGenerator.java` · **Test:** `src/test/java/com/fintech/problems/p20/SnowflakeIdGeneratorTest.java`
+**Code:** `src/main/java/com/fintech/problems/p20_snowflake_ids/SnowflakeIdGenerator.java` · **Test:** `src/test/java/com/fintech/problems/p20_snowflake_ids/SnowflakeIdGeneratorTest.java`
 
 ## Problem
 

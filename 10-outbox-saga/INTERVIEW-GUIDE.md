@@ -66,7 +66,7 @@ loop every 500 ms:
 - **Multiple relay instances** need disjoint claims (`FOR UPDATE SKIP LOCKED`, module 06) or a single leader (ShedLock or lease, module 11). Otherwise you get duplicates and reordering.
 - **Retention.** Delete published rows older than N days.
 
-### 2.4 CDC alternative (`cdc/CdcOutboxRouter`)
+### 2.4 CDC alternative (`p04_cdc/CdcOutboxRouter`)
 
 Debezium tails the WAL or binlog, sees outbox `INSERT`s, and publishes them. It uses the Outbox Event Router SMT, which routes by `aggregate_type`, keys by `aggregate_id`, and puts the payload in the value.
 
@@ -147,13 +147,13 @@ TransferRequested → (debit service) → Debited → (credit service) → Credi
 
 | Package | Classes | Tests |
 |---|---|---|
-| `domain` | `TransferService`, `AccountRepository` | `OutboxInboxTest` |
-| `outbox` | `OutboxRepository`, `OutboxRelay`, `RelaySchedulingConfig` | `OutboxInboxTest` |
-| `cdc` | `CdcOutboxRouter` | `cdcEnvelopeFromDebezium...` |
-| `broker` | `MessageBroker` (in-memory, can redeliver), `Message` | both |
-| `inbox` | `InboxRepository`, `NotificationConsumer` | `OutboxInboxTest` |
-| `saga.orchestration` | `TransferSagaOrchestrator`, `SagaRepository` | `SagaTest` |
-| `saga.choreography` | `ChoreographedTransferSaga` | `SagaTest` |
+| `p01_broker` | `MessageBroker` (in-memory, can redeliver), `Message` | both |
+| `p02_outbox` | `OutboxRepository`, `OutboxRelay`, `RelaySchedulingConfig` | `OutboxInboxTest` |
+| `p03_domain` | `TransferService`, `AccountRepository` | `OutboxInboxTest` |
+| `p04_cdc` | `CdcOutboxRouter` | `cdcEnvelopeFromDebezium...` |
+| `p05_inbox` | `InboxRepository`, `NotificationConsumer` | `OutboxInboxTest` |
+| `p06_saga_orchestration` | `TransferSagaOrchestrator`, `SagaRepository` | `SagaTest` |
+| `p07_saga_choreography` | `ChoreographedTransferSaga` | `SagaTest` |
 
 ---
 

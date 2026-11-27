@@ -1,7 +1,7 @@
 package com.fintech.jpa;
 
-import com.fintech.jpa.domain.Account;
-import com.fintech.jpa.repo.AccountRepository;
+import com.fintech.jpa.p01_domain.Account;
+import com.fintech.jpa.p02_repo.AccountRepository;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

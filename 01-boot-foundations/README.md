@@ -2,15 +2,15 @@
 
 **Package:** `com.fintech.boot` · **Run:** `mvn -q test -pl 01-boot-foundations`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 ## What is in here
 
 | Piece | Demonstrates |
 |---|---|
-| `autoconfig/FraudCheckAutoConfiguration` | A starter-style auto-config registered via `META-INF/spring/...AutoConfiguration.imports`, guarded by `@ConditionalOnProperty` and backing off with `@ConditionalOnMissingBean`. |
-| `config/PaymentLimitsProperties` | Record-based `@ConfigurationProperties` with Bean Validation, `BigDecimal` money, fail-fast on bad config. |
-| `config/ClockConfig` | `@Profile("!test")` system clock; tests can swap in `Clock.fixed`. |
+| `p03_autoconfig/FraudCheckAutoConfiguration` | A starter-style auto-config registered via `META-INF/spring/...AutoConfiguration.imports`, guarded by `@ConditionalOnProperty` and backing off with `@ConditionalOnMissingBean`. |
+| `p01_config/PaymentLimitsProperties` | Record-based `@ConfigurationProperties` with Bean Validation, `BigDecimal` money, fail-fast on bad config. |
+| `p01_config/ClockConfig` | `@Profile("!test")` system clock; tests can swap in `Clock.fixed`. |
 | `application.yml` | Multi-document YAML with `spring.config.activate.on-profile` for `dev` and `prod`. |
 | Tests | `ApplicationContextRunner` for auto-config, `@SpringBootTest` + `@ActiveProfiles` for profiles, bind-validation failure. |
 

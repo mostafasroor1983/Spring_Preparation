@@ -1,6 +1,6 @@
 # P15: Chargeback lifecycle
 
-**Code:** `src/main/java/com/fintech/problems/p15/Chargeback.java` · **Test:** `src/test/java/com/fintech/problems/p15/ChargebackTest.java`
+**Code:** `src/main/java/com/fintech/problems/p15_chargeback_state_machine/Chargeback.java` · **Test:** `src/test/java/com/fintech/problems/p15_chargeback_state_machine/ChargebackTest.java`
 
 ## Problem
 

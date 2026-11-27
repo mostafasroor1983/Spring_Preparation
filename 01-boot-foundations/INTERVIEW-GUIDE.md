@@ -127,12 +127,12 @@ A negative or missing limit throws `ConfigurationPropertiesBindException`, and t
 
 | File | Concept | Proven by |
 |---|---|---|
-| `autoconfig/FraudCheckAutoConfiguration` | Auto-config, property switch, back-off | `FraudCheckAutoConfigurationTest` (4 tests) |
-| `autoconfig/FraudCheckProperties` | Properties for the starter | `bindsThresholdFromProperties` |
-| `config/PaymentLimitsProperties` | Validated record properties, `BigDecimal` | `TestProfileAndValidationTest` |
-| `config/EnvironmentInfo` | Reading the active profile and region | `DevProfileTest`, `ProdProfileTest` |
-| `config/ClockConfig` | Profile-guarded `Clock` | `systemClockPresentOutsideTestProfile` |
-| `service/LimitCheckService` | `compareTo`, never `equals`, for money | `limitServiceUsesBigDecimalComparison` |
+| `p03_autoconfig/FraudCheckAutoConfiguration` | Auto-config, property switch, back-off | `FraudCheckAutoConfigurationTest` (4 tests) |
+| `p03_autoconfig/FraudCheckProperties` | Properties for the starter | `bindsThresholdFromProperties` |
+| `p01_config/PaymentLimitsProperties` | Validated record properties, `BigDecimal` | `TestProfileAndValidationTest` |
+| `p01_config/EnvironmentInfo` | Reading the active profile and region | `DevProfileTest`, `ProdProfileTest` |
+| `p01_config/ClockConfig` | Profile-guarded `Clock` | `systemClockPresentOutsideTestProfile` |
+| `p02_service/LimitCheckService` | `compareTo`, never `equals`, for money | `limitServiceUsesBigDecimalComparison` |
 
 ### Why `ApplicationContextRunner` for auto-config tests
 

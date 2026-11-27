@@ -1,6 +1,6 @@
 package com.fintech.boot;
 
-import com.fintech.boot.config.PaymentLimitsProperties;
+import com.fintech.boot.p01_config.PaymentLimitsProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.validation.ValidationAutoConfiguration;
 import org.springframework.boot.context.properties.ConfigurationPropertiesBindException;

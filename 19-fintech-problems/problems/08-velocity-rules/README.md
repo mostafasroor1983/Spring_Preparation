@@ -1,6 +1,6 @@
 # P08: Fraud velocity rule
 
-**Code:** `src/main/java/com/fintech/problems/p08/VelocityChecker.java` · **Test:** `src/test/java/com/fintech/problems/p08/VelocityCheckerTest.java`
+**Code:** `src/main/java/com/fintech/problems/p08_velocity_rules/VelocityChecker.java` · **Test:** `src/test/java/com/fintech/problems/p08_velocity_rules/VelocityCheckerTest.java`
 
 ## Problem
 

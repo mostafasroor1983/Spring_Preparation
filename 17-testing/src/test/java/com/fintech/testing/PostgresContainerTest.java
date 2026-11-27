@@ -1,5 +1,9 @@
 package com.fintech.testing;
 
+import com.fintech.testing.p01_domain.Payment;
+import com.fintech.testing.p03_client.PspClient;
+import com.fintech.testing.p04_service.PaymentService;
+
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

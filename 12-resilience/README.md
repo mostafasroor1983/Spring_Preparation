@@ -2,7 +2,7 @@
 
 **Package:** `com.fintech.resilience` · **Run:** `mvn -q test -pl 12-resilience`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Pattern | Code | Test |
 |---|---|---|
@@ -10,8 +10,8 @@
 | Retry + backoff + jitter | `RetryConfig` / `IntervalFunction.ofExponentialRandomBackoff`, yaml `resilience4j.retry.instances.psp` | retry only transient errors, max attempts, jitter spreads clients |
 | Circuit breaker | `CircuitBreakerConfig` COUNT_BASED window, half-open probes, yaml instance | OPEN -> fast fail -> HALF_OPEN -> CLOSED |
 | Bulkhead | `Bulkhead` semaphore (max 2, no wait) | third concurrent call rejected immediately |
-| Load shedding | `shedding/LoadShedder`, `LoadSheddingFilter` (503 + Retry-After) | low priority shed first, high still admitted, no queueing |
-| Composition | `psp/ResilientPaymentService` with `@Retry`, `@CircuitBreaker`, `@TimeLimiter` + fallbacks | outage -> PENDING, decline -> never retried, slow -> timeout |
+| Load shedding | `p02_shedding/LoadShedder`, `LoadSheddingFilter` (503 + Retry-After) | low priority shed first, high still admitted, no queueing |
+| Composition | `p01_psp/ResilientPaymentService` with `@Retry`, `@CircuitBreaker`, `@TimeLimiter` + fallbacks | outage -> PENDING, decline -> never retried, slow -> timeout |
 
 ## Order of defence (outside-in)
 

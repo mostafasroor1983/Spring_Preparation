@@ -43,7 +43,7 @@
                 </rule>
                 <rule>
                   <element>CLASS</element>
-                  <includes><include>com.fintech.cicd.CanaryGate</include></includes>
+                  <includes><include>com.fintech.cicd.p02_release.CanaryGate</include></includes>
                   <limits>
                     <limit><counter>BRANCH</counter><value>COVEREDRATIO</value><minimum>1.00</minimum></limit>
                   </limits>

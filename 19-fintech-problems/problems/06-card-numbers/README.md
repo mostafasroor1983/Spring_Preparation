@@ -1,6 +1,6 @@
 # P06: Card number validation and masking
 
-**Code:** `src/main/java/com/fintech/problems/p06/CardNumbers.java` · **Test:** `src/test/java/com/fintech/problems/p06/CardNumbersTest.java`
+**Code:** `src/main/java/com/fintech/problems/p06_card_numbers/CardNumbers.java` · **Test:** `src/test/java/com/fintech/problems/p06_card_numbers/CardNumbersTest.java`
 
 ## Problem
 

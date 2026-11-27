@@ -79,7 +79,7 @@ traceparent: 00-<32-hex traceId>-<16-hex spanId>-01
 
 **Correlation id vs trace id:** trace ids may be resampled, or restarted at trust boundaries. A correlation id is stable and can be quoted by support and customers (module 02 returns it in 500 responses).
 
-### 2.6 SLIs, SLOs and error budgets (`slo/`)
+### 2.6 SLIs, SLOs and error budgets (`p03_slo/`)
 
 | Term | Definition | Example |
 |---|---|---|
@@ -118,12 +118,12 @@ traceparent: 00-<32-hex traceId>-<16-hex spanId>-01
 
 | Class | Concept | Test |
 |---|---|---|
-| `payment/PaymentService` | Observation + business metrics | `MetricsAndSloTest` |
-| `payment/PaymentController`, `FraudController` | Server spans, simulated downstream | `TracingAndCorrelationTest` |
-| `web/CorrelationIdFilter` | Validate or generate, MDC, header, span tag | `missingOrMaliciousCorrelationIdIsReplaced` |
-| `web/HttpClientConfig` | Observed `RestClient` + correlation interceptor | trace test |
-| `slo/Slo`, `LiveSloService` | SLI computation | `MetricsAndSloTest` |
-| `slo/BurnRateAlerter` | Multi-window multi-burn-rate logic | `BurnRateAlerterTest` |
+| `p02_payment/PaymentService` | Observation + business metrics | `MetricsAndSloTest` |
+| `p02_payment/PaymentController`, `FraudController` | Server spans, simulated downstream | `TracingAndCorrelationTest` |
+| `p01_web/CorrelationIdFilter` | Validate or generate, MDC, header, span tag | `missingOrMaliciousCorrelationIdIsReplaced` |
+| `p01_web/HttpClientConfig` | Observed `RestClient` + correlation interceptor | trace test |
+| `p03_slo/Slo`, `LiveSloService` | SLI computation | `MetricsAndSloTest` |
+| `p03_slo/BurnRateAlerter` | Multi-window multi-burn-rate logic | `BurnRateAlerterTest` |
 | `prometheus/slo-alerts.yml` | The same rules as PromQL | (reference) |
 | `test/TestTracingConfig` | In-memory span exporter | trace tests |
 

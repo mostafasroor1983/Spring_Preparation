@@ -1,7 +1,7 @@
 package com.fintech.resilience;
 
-import com.fintech.resilience.psp.PspDeclinedException;
-import com.fintech.resilience.psp.PspUnavailableException;
+import com.fintech.resilience.p01_psp.PspDeclinedException;
+import com.fintech.resilience.p01_psp.PspUnavailableException;
 import io.github.resilience4j.core.IntervalFunction;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;

@@ -1,9 +1,9 @@
 package com.fintech.scaling;
 
-import com.fintech.scaling.cqrs.ProjectionBus;
-import com.fintech.scaling.cqrs.WalletCommandHandler;
-import com.fintech.scaling.cqrs.WalletQueryService;
-import com.fintech.scaling.eventsourcing.*;
+import com.fintech.scaling.p06_cqrs.ProjectionBus;
+import com.fintech.scaling.p06_cqrs.WalletCommandHandler;
+import com.fintech.scaling.p06_cqrs.WalletQueryService;
+import com.fintech.scaling.p05_eventsourcing.*;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

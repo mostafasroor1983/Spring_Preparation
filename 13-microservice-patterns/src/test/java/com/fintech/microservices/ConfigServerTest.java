@@ -1,8 +1,8 @@
 package com.fintech.microservices;
 
 import com.fintech.configtest.ConfigServerTestApp;
-import com.fintech.microservices.payments.PaymentLimits;
-import com.fintech.microservices.payments.PaymentsApplication;
+import com.fintech.microservices.p02_payments.PaymentLimits;
+import com.fintech.microservices.p02_payments.PaymentsApplication;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

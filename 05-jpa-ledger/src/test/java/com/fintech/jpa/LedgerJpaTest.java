@@ -1,12 +1,12 @@
 package com.fintech.jpa;
 
-import com.fintech.jpa.domain.Account;
-import com.fintech.jpa.domain.InsufficientFundsException;
-import com.fintech.jpa.domain.LedgerEntry;
-import com.fintech.jpa.domain.LedgerEntryTestAccess;
-import com.fintech.jpa.repo.AccountRepository;
-import com.fintech.jpa.repo.LedgerEntryRepository;
-import com.fintech.jpa.service.LedgerService;
+import com.fintech.jpa.p01_domain.Account;
+import com.fintech.jpa.p01_domain.InsufficientFundsException;
+import com.fintech.jpa.p01_domain.LedgerEntry;
+import com.fintech.jpa.p01_domain.LedgerEntryTestAccess;
+import com.fintech.jpa.p02_repo.AccountRepository;
+import com.fintech.jpa.p02_repo.LedgerEntryRepository;
+import com.fintech.jpa.p03_service.LedgerService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

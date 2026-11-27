@@ -1,9 +1,9 @@
 package com.fintech.integrity;
 
-import com.fintech.integrity.twopc.InMemoryAccountParticipant;
-import com.fintech.integrity.twopc.Participant;
-import com.fintech.integrity.twopc.SagaOrchestrator;
-import com.fintech.integrity.twopc.TwoPhaseCoordinator;
+import com.fintech.integrity.p07_twopc.InMemoryAccountParticipant;
+import com.fintech.integrity.p07_twopc.Participant;
+import com.fintech.integrity.p07_twopc.SagaOrchestrator;
+import com.fintech.integrity.p07_twopc.TwoPhaseCoordinator;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;

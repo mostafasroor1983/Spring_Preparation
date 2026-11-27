@@ -1,13 +1,13 @@
 package com.fintech.microservices;
 
-import com.fintech.microservices.ledger.LedgerServiceApplication;
-import com.fintech.microservices.payments.PaymentsApplication;
-import com.fintech.microservices.payments.bff.MobileBffController.MobileAccountSummary;
-import com.fintech.microservices.payments.client.AccountNotFoundException;
-import com.fintech.microservices.payments.client.LedgerClient;
-import com.fintech.microservices.payments.domain.Account;
-import com.fintech.microservices.payments.strangler.AccountQueryFacade;
-import com.fintech.microservices.payments.strangler.StranglerRouter;
+import com.fintech.microservices.p01_ledger.LedgerServiceApplication;
+import com.fintech.microservices.p02_payments.PaymentsApplication;
+import com.fintech.microservices.p02_payments.p04_bff.MobileBffController.MobileAccountSummary;
+import com.fintech.microservices.p02_payments.p02_client.AccountNotFoundException;
+import com.fintech.microservices.p02_payments.p02_client.LedgerClient;
+import com.fintech.microservices.p02_payments.p01_domain.Account;
+import com.fintech.microservices.p02_payments.p05_strangler.AccountQueryFacade;
+import com.fintech.microservices.p02_payments.p05_strangler.StranglerRouter;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

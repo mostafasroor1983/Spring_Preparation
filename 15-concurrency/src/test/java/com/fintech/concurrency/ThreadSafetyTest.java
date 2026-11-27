@@ -1,8 +1,8 @@
 package com.fintech.concurrency;
 
-import com.fintech.concurrency.safety.Counters;
-import com.fintech.concurrency.safety.DailyLimitTracker;
-import com.fintech.concurrency.safety.Money;
+import com.fintech.concurrency.p01_safety.Counters;
+import com.fintech.concurrency.p01_safety.DailyLimitTracker;
+import com.fintech.concurrency.p01_safety.Money;
 import org.junit.jupiter.api.RepeatedTest;
 import org.junit.jupiter.api.Test;
 

@@ -1,11 +1,11 @@
 package com.fintech.integrity;
 
-import com.fintech.integrity.audit.AuditEvent;
-import com.fintech.integrity.audit.AuditService;
-import com.fintech.integrity.ledger.AccountType;
-import com.fintech.integrity.ledger.LedgerService;
-import com.fintech.integrity.ledger.PostingCommand;
-import com.fintech.integrity.reconciliation.ReconciliationService;
+import com.fintech.integrity.p02_audit.AuditEvent;
+import com.fintech.integrity.p02_audit.AuditService;
+import com.fintech.integrity.p03_ledger.AccountType;
+import com.fintech.integrity.p03_ledger.LedgerService;
+import com.fintech.integrity.p03_ledger.PostingCommand;
+import com.fintech.integrity.p04_reconciliation.ReconciliationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

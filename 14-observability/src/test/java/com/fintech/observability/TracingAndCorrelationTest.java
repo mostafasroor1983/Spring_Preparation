@@ -1,6 +1,6 @@
 package com.fintech.observability;
 
-import com.fintech.observability.payment.FraudController;
+import com.fintech.observability.p02_payment.FraudController;
 import io.opentelemetry.api.trace.StatusCode;
 import io.opentelemetry.sdk.testing.exporter.InMemorySpanExporter;
 import io.opentelemetry.sdk.trace.data.SpanData;

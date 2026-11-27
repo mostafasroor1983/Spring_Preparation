@@ -2,9 +2,9 @@ package com.fintech.microservices;
 
 import com.fintech.eurekatest.EurekaJersey3ClientConfig;
 import com.fintech.eurekatest.EurekaServerTestApp;
-import com.fintech.microservices.ledger.LedgerServiceApplication;
-import com.fintech.microservices.payments.PaymentsApplication;
-import com.fintech.microservices.payments.client.LedgerClient;
+import com.fintech.microservices.p01_ledger.LedgerServiceApplication;
+import com.fintech.microservices.p02_payments.PaymentsApplication;
+import com.fintech.microservices.p02_payments.p02_client.LedgerClient;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;

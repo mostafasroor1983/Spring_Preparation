@@ -1,9 +1,9 @@
 package com.fintech.observability;
 
-import com.fintech.observability.slo.BurnRateAlerter;
-import com.fintech.observability.slo.BurnRateAlerter.Level;
-import com.fintech.observability.slo.BurnRateAlerter.MinuteSample;
-import com.fintech.observability.slo.Slo;
+import com.fintech.observability.p03_slo.BurnRateAlerter;
+import com.fintech.observability.p03_slo.BurnRateAlerter.Level;
+import com.fintech.observability.p03_slo.BurnRateAlerter.MinuteSample;
+import com.fintech.observability.p03_slo.Slo;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

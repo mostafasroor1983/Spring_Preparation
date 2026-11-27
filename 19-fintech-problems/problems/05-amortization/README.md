@@ -1,6 +1,6 @@
 # P05: Loan amortization schedule
 
-**Code:** `src/main/java/com/fintech/problems/p05/AmortizationSchedule.java` · **Test:** `src/test/java/com/fintech/problems/p05/AmortizationScheduleTest.java`
+**Code:** `src/main/java/com/fintech/problems/p05_amortization/AmortizationSchedule.java` · **Test:** `src/test/java/com/fintech/problems/p05_amortization/AmortizationScheduleTest.java`
 
 ## Problem
 

@@ -2,7 +2,7 @@ package com.fintech.microservices;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fintech.microservices.ledger.LedgerServiceApplication;
+import com.fintech.microservices.p01_ledger.LedgerServiceApplication;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;

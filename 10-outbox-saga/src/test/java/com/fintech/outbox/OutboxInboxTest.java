@@ -1,12 +1,12 @@
 package com.fintech.outbox;
 
-import com.fintech.outbox.broker.MessageBroker;
-import com.fintech.outbox.cdc.CdcOutboxRouter;
-import com.fintech.outbox.domain.AccountRepository;
-import com.fintech.outbox.domain.TransferService;
-import com.fintech.outbox.inbox.NotificationConsumer;
-import com.fintech.outbox.outbox.OutboxRelay;
-import com.fintech.outbox.outbox.OutboxRepository;
+import com.fintech.outbox.p01_broker.MessageBroker;
+import com.fintech.outbox.p04_cdc.CdcOutboxRouter;
+import com.fintech.outbox.p03_domain.AccountRepository;
+import com.fintech.outbox.p03_domain.TransferService;
+import com.fintech.outbox.p05_inbox.NotificationConsumer;
+import com.fintech.outbox.p02_outbox.OutboxRelay;
+import com.fintech.outbox.p02_outbox.OutboxRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

@@ -1,8 +1,8 @@
 package com.fintech.boot;
 
-import com.fintech.boot.autoconfig.FraudChecker;
-import com.fintech.boot.config.EnvironmentInfo;
-import com.fintech.boot.config.PaymentLimitsProperties;
+import com.fintech.boot.p03_autoconfig.FraudChecker;
+import com.fintech.boot.p01_config.EnvironmentInfo;
+import com.fintech.boot.p01_config.PaymentLimitsProperties;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

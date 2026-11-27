@@ -1,9 +1,9 @@
 package com.fintech.scaling;
 
-import com.fintech.scaling.caching.FxRateService;
-import com.fintech.scaling.tenancy.TenantAccount;
-import com.fintech.scaling.tenancy.TenantAccountRepository;
-import com.fintech.scaling.tenancy.TenantContext;
+import com.fintech.scaling.p01_caching.FxRateService;
+import com.fintech.scaling.p04_tenancy.TenantAccount;
+import com.fintech.scaling.p04_tenancy.TenantAccountRepository;
+import com.fintech.scaling.p04_tenancy.TenantContext;
 import com.github.benmanes.caffeine.cache.stats.CacheStats;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;

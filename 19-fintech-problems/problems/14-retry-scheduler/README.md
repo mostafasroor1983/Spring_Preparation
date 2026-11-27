@@ -1,6 +1,6 @@
 # P14: Payment retry scheduler
 
-**Code:** `src/main/java/com/fintech/problems/p14/PaymentRetryScheduler.java` · **Test:** `src/test/java/com/fintech/problems/p14/PaymentRetrySchedulerTest.java`
+**Code:** `src/main/java/com/fintech/problems/p14_retry_scheduler/PaymentRetryScheduler.java` · **Test:** `src/test/java/com/fintech/problems/p14_retry_scheduler/PaymentRetrySchedulerTest.java`
 
 ## Problem
 

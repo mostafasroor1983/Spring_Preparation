@@ -1,7 +1,7 @@
 package com.fintech.concurrency;
 
-import com.fintech.concurrency.transfer.Account;
-import com.fintech.concurrency.transfer.TransferService;
+import com.fintech.concurrency.p02_transfer.Account;
+import com.fintech.concurrency.p02_transfer.TransferService;
 import org.junit.jupiter.api.Test;
 
 import java.lang.management.ManagementFactory;

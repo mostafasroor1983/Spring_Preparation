@@ -1,6 +1,6 @@
 # P18: Tiered pricing
 
-**Code:** `src/main/java/com/fintech/problems/p18/TieredPricing.java` · **Test:** `src/test/java/com/fintech/problems/p18/TieredPricingTest.java`
+**Code:** `src/main/java/com/fintech/problems/p18_tiered_pricing/TieredPricing.java` · **Test:** `src/test/java/com/fintech/problems/p18_tiered_pricing/TieredPricingTest.java`
 
 ## Problem
 

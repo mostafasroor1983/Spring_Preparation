@@ -1,8 +1,8 @@
 package com.fintech.coordination;
 
-import com.fintech.coordination.lock.FencedStorage;
-import com.fintech.coordination.lock.RedisLockStore;
-import com.fintech.coordination.ratelimit.RedisTokenBucket;
+import com.fintech.coordination.p01_lock.FencedStorage;
+import com.fintech.coordination.p01_lock.RedisLockStore;
+import com.fintech.coordination.p05_ratelimit.RedisTokenBucket;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory;

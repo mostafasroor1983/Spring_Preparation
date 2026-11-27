@@ -1,6 +1,6 @@
 package com.fintech.observability;
 
-import com.fintech.observability.slo.LiveSloService;
+import com.fintech.observability.p03_slo.LiveSloService;
 import io.micrometer.core.instrument.MeterRegistry;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

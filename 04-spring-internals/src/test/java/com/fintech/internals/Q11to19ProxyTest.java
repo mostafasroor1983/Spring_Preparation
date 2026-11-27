@@ -1,6 +1,6 @@
 package com.fintech.internals;
 
-import com.fintech.internals.proxy.*;
+import com.fintech.internals.p02_proxy.*;
 import com.fintech.fixtures.FullConfig;
 import com.fintech.fixtures.LiteConfig;
 import jakarta.validation.ConstraintViolationException;

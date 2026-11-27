@@ -1,6 +1,6 @@
 # P02: FX conversion with bid/ask, inverse and cross rates
 
-**Code:** `src/main/java/com/fintech/problems/p02/FxConverter.java` · **Test:** `src/test/java/com/fintech/problems/p02/FxConverterTest.java`
+**Code:** `src/main/java/com/fintech/problems/p02_fx_conversion/FxConverter.java` · **Test:** `src/test/java/com/fintech/problems/p02_fx_conversion/FxConverterTest.java`
 
 ## Problem
 

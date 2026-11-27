@@ -1,6 +1,6 @@
 # P11: Multilateral netting
 
-**Code:** `src/main/java/com/fintech/problems/p11/Netting.java` · **Test:** `src/test/java/com/fintech/problems/p11/NettingTest.java`
+**Code:** `src/main/java/com/fintech/problems/p11_netting/Netting.java` · **Test:** `src/test/java/com/fintech/problems/p11_netting/NettingTest.java`
 
 ## Problem
 

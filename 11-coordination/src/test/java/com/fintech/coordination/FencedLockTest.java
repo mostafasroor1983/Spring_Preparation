@@ -1,8 +1,8 @@
 package com.fintech.coordination;
 
-import com.fintech.coordination.lock.FencedStorage;
-import com.fintech.coordination.lock.InMemoryLockStore;
-import com.fintech.coordination.lock.LockStore;
+import com.fintech.coordination.p01_lock.FencedStorage;
+import com.fintech.coordination.p01_lock.InMemoryLockStore;
+import com.fintech.coordination.p01_lock.LockStore;
 import org.junit.jupiter.api.Test;
 
 import java.time.Clock;

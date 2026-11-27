@@ -1,6 +1,6 @@
 # P10: Limit order book matching
 
-**Code:** `src/main/java/com/fintech/problems/p10/OrderBook.java` · **Test:** `src/test/java/com/fintech/problems/p10/OrderBookTest.java`
+**Code:** `src/main/java/com/fintech/problems/p10_order_book/OrderBook.java` · **Test:** `src/test/java/com/fintech/problems/p10_order_book/OrderBookTest.java`
 
 ## Problem
 

@@ -1,5 +1,5 @@
 # Prometheus rules for a 99.9 % availability SLO on POST /api/payments (30-day window).
-# Mirrors com.fintech.observability.slo.BurnRateAlerter.
+# Mirrors com.fintech.observability.p03_slo.BurnRateAlerter.
 groups:
   - name: payments-slo
     rules:

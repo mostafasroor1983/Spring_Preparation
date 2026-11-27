@@ -1,6 +1,6 @@
 package com.fintech.concurrency;
 
-import com.fintech.concurrency.vthreads.VirtualThreads;
+import com.fintech.concurrency.p04_vthreads.VirtualThreads;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

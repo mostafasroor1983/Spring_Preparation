@@ -1,6 +1,6 @@
 # P12: Detect FX arbitrage
 
-**Code:** `src/main/java/com/fintech/problems/p12/ArbitrageDetector.java` · **Test:** `src/test/java/com/fintech/problems/p12/ArbitrageDetectorTest.java`
+**Code:** `src/main/java/com/fintech/problems/p12_fx_arbitrage/ArbitrageDetector.java` · **Test:** `src/test/java/com/fintech/problems/p12_fx_arbitrage/ArbitrageDetectorTest.java`
 
 ## Problem
 

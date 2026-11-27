@@ -1,7 +1,7 @@
 package com.fintech.microservices;
 
 import com.fintech.gatewaytest.GatewayTestApp;
-import com.fintech.microservices.ledger.LedgerServiceApplication;
+import com.fintech.microservices.p01_ledger.LedgerServiceApplication;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;

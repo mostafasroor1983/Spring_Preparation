@@ -106,7 +106,7 @@ Three checks:
 
 `reconciliationIsCleanAfterNormalPostingsAndFlagsInjectedDrift` corrupts a balance with raw SQL and expects a finding. **In production**, also reconcile *externally*: the ledger against bank statements (camt.053, MT940) and PSP settlement files. Breaks open cases. They are never auto-corrected.
 
-### 2.5 2PC vs saga (`twopc/`)
+### 2.5 2PC vs saga (`p07_twopc/`)
 
 | | 2PC (`TwoPhaseCoordinator`) | Saga (`SagaOrchestrator`) |
 |---|---|---|
@@ -124,7 +124,7 @@ Three checks:
 - Persist saga state durably (module 10).
 - Saga isolation counter-measures: semantic locks (a `PENDING` status), commutative updates, re-reading values, and ordering steps by risk.
 
-### 2.6 Exactly-once effects (`effects/`)
+### 2.6 Exactly-once effects (`p06_effects/`)
 
 Brokers deliver **at least once**. The consumer makes the *effect* idempotent:
 
@@ -146,13 +146,13 @@ EffectProcessor (non-transactional caller)
 
 | Package | Classes | Tests |
 |---|---|---|
-| `ledger` | `JournalEntry`, `Posting`, `LedgerAccount`, `AccountType`, `Direction`, `PostingCommand`, `LedgerService` | `DoubleEntryLedgerTest` |
-| `idempotency` | `IdempotencyService`, `IdempotencyRecord`, `TransferFacade`, `IdempotencyExceptions` | `IdempotencyTest` |
-| `audit` | `AuditService`, `AuditEvent` | `AuditTrailAndReconciliationTest` |
-| `reconciliation` | `ReconciliationService` | `AuditTrailAndReconciliationTest` |
-| `twopc` | `TwoPhaseCoordinator`, `Participant`, `InMemoryAccountParticipant`, `SagaOrchestrator` | `TwoPcVsSagaTest` |
-| `effects` | `EffectProcessor`, `EffectApplier`, `ProcessedMessage` | `ExactlyOnceEffectsTest` |
-| root | `DuplicateKeys` | used everywhere |
+| `p01_support` | `DuplicateKeys` | used by `p05_idempotency` and `p06_effects` |
+| `p02_audit` | `AuditService`, `AuditEvent` | `AuditTrailAndReconciliationTest` |
+| `p03_ledger` | `JournalEntry`, `Posting`, `LedgerAccount`, `AccountType`, `Direction`, `PostingCommand`, `LedgerService` | `DoubleEntryLedgerTest` |
+| `p04_reconciliation` | `ReconciliationService` | `AuditTrailAndReconciliationTest` |
+| `p05_idempotency` | `IdempotencyService`, `IdempotencyRecord`, `TransferFacade`, `IdempotencyExceptions` | `IdempotencyTest` |
+| `p06_effects` | `EffectProcessor`, `EffectApplier`, `ProcessedMessage` | `ExactlyOnceEffectsTest` |
+| `p07_twopc` | `TwoPhaseCoordinator`, `Participant`, `InMemoryAccountParticipant`, `SagaOrchestrator` | `TwoPcVsSagaTest` |
 
 ---
 

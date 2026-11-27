@@ -1,5 +1,12 @@
 package com.fintech.kafka;
 
+import com.fintech.kafka.p01_model.Topics;
+
+import com.fintech.kafka.p01_model.PaymentEvent;
+import com.fintech.kafka.p03_producer.PaymentProducer;
+import com.fintech.kafka.p04_consumer.PaymentConsumer;
+import com.fintech.kafka.p05_transactions.TransactionalLedgerProducer;
+
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.consumer.ConsumerRecords;
 import org.apache.kafka.clients.consumer.KafkaConsumer;

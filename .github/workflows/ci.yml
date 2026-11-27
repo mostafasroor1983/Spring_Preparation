@@ -68,6 +68,14 @@ jobs:
         with: { distribution: temurin, java-version: '17', cache: maven }
       - run: $MVN test -Pgateway -pl 13-microservice-patterns -am
 
+  study-order:
+    # Package numbering is a topological order of the dependency graph. PackageDagTest (in build-and-test) checks code
+    # edges; this also checks concept prerequisites, stages and checkpoints, and that generated docs are not stale.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - run: python3 tools/study-order/generate.py --check
+
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -80,7 +88,7 @@ jobs:
   image:
     name: build, scan and push image
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: [integration-docker, gateway]
+    needs: [integration-docker, gateway, study-order]
     runs-on: ubuntu-latest
     permissions:
       contents: read

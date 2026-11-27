@@ -1,6 +1,6 @@
 # P19: Payment batch file with control totals
 
-**Code:** `src/main/java/com/fintech/problems/p19/PaymentBatchFile.java` · **Test:** `src/test/java/com/fintech/problems/p19/PaymentBatchFileTest.java`
+**Code:** `src/main/java/com/fintech/problems/p19_batch_file/PaymentBatchFile.java` · **Test:** `src/test/java/com/fintech/problems/p19_batch_file/PaymentBatchFileTest.java`
 
 ## Problem
 

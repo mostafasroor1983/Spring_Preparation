@@ -1,6 +1,6 @@
 # P04: Interest with day-count conventions
 
-**Code:** `src/main/java/com/fintech/problems/p04/InterestCalculator.java` · **Test:** `src/test/java/com/fintech/problems/p04/InterestCalculatorTest.java`
+**Code:** `src/main/java/com/fintech/problems/p04_interest_accrual/InterestCalculator.java` · **Test:** `src/test/java/com/fintech/problems/p04_interest_accrual/InterestCalculatorTest.java`
 
 ## Problem
 

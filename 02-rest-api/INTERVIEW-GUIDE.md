@@ -112,13 +112,15 @@ Tomcat -> Filter chain -> DispatcherServlet
 
 | File | Concept | Test |
 |---|---|---|
-| `api/PaymentController` | `@Validated`, header constraint, 201 + `Location` via `ServletUriComponentsBuilder` | `PaymentControllerWebMvcTest` |
-| `api/dto/CreatePaymentRequest` | Record DTO, `@Digits`, `@Pattern`, `@ValidCurrency` | `validationErrorsAreAggregatedAsProblemDetail`, `tooManyDecimalsRejected` |
-| `api/dto/PaymentResponse` | Output DTO, `setScale(4)` normalisation | `createReturns201WithLocation` |
-| `validation/ValidCurrency`, `CurrencyValidator` | Custom constraint backed by `java.util.Currency` | validation tests |
-| `error/GlobalExceptionHandler` | ProblemDetail, stable types, no leakage | `notFoundIs404ProblemDetail`, `businessRuleIs422`, `malformedJsonIs400` |
-| `service/PaymentService` | Atomic in-memory idempotency | `RestApiIntegrationTest` |
-| `config/OpenApiConfig` | springdoc | `openApiDocumentIsServed` |
+| `p01_validation/ValidCurrency`, `CurrencyValidator` | Custom constraint backed by `java.util.Currency` | validation tests |
+| `p02_domain/Payment`, `NewPayment` | Domain model and command, independent of HTTP | (used by every test) |
+| `p02_domain/BusinessRuleException`, `PaymentNotFoundException` | Domain errors; the web layer maps them to 422 and 404 | `businessRuleIs422`, `notFoundIs404ProblemDetail` |
+| `p03_service/PaymentService` | Atomic in-memory idempotency; sees only domain types | `RestApiIntegrationTest` |
+| `p04_web/PaymentController` | `@Validated`, header constraint, 201 + `Location` via `ServletUriComponentsBuilder`, DTO ↔ domain mapping | `PaymentControllerWebMvcTest` |
+| `p04_web/CreatePaymentRequest` | Record DTO, `@Digits`, `@Pattern`, `@ValidCurrency`, `toCommand()` | `validationErrorsAreAggregatedAsProblemDetail`, `tooManyDecimalsRejected` |
+| `p04_web/PaymentResponse` | Output DTO, `from(Payment)` | `createReturns201WithLocation` |
+| `p04_web/GlobalExceptionHandler` | ProblemDetail, stable types, no leakage, method-validation handlers | `malformedJsonIs400`, `idempotencyKeyOutOfBoundsIs400ValidationErrorNot500` |
+| `p05_openapi/OpenApiConfig` | springdoc | `openApiDocumentIsServed` |
 
 ### Test pyramid used
 

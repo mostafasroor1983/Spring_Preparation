@@ -1,7 +1,7 @@
 package com.fintech.security;
 
-import com.fintech.security.jwt.JwtProperties;
-import com.fintech.security.jwt.JwtService;
+import com.fintech.security.p01_jwt.JwtProperties;
+import com.fintech.security.p01_jwt.JwtService;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.IncorrectClaimException;

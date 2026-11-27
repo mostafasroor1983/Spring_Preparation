@@ -2,15 +2,15 @@
 
 **Package:** `com.fintech.coordination` · **Run:** `mvn -q test -pl 11-coordination` · Redis variants: `mvn test -pl 11-coordination -Ptestcontainers`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Primitive | Code | Test |
 |---|---|---|
-| Distributed lock + fencing token | `lock/LockStore`, `InMemoryLockStore`, `RedisLockStore` (Lua), `FencedStorage` | `FencedLockTest` (paused client fenced out), `RedisCoordinationTest` |
-| Leader election | `leader/LeaseLeaderElector` (DB lease row, heartbeat, takeover, fence) | `exactlyOneLeaderAndTakeoverAfterLeaseExpiry...` |
-| ShedLock | `shedlock/ShedLockConfig`, `SettlementBatchJob` | `shedLockRunsTheJobOnOnlyOneInstanceAtATime` (4 instances, 1 run) |
-| Consistent hashing | `hashing/ConsistentHashRing` (virtual nodes, replicas) | ~20 % of keys move when a 5th node joins |
-| Rate limiting | `ratelimit/TokenBucketRateLimiter`, `RedisTokenBucket` (Lua, server time) | burst + refill, shared bucket across instances |
+| Distributed lock + fencing token | `p01_lock/LockStore`, `InMemoryLockStore`, `RedisLockStore` (Lua), `FencedStorage` | `FencedLockTest` (paused client fenced out), `RedisCoordinationTest` |
+| Leader election | `p02_leader/LeaseLeaderElector` (DB lease row, heartbeat, takeover, fence) | `exactlyOneLeaderAndTakeoverAfterLeaseExpiry...` |
+| ShedLock | `p03_shedlock/ShedLockConfig`, `SettlementBatchJob` | `shedLockRunsTheJobOnOnlyOneInstanceAtATime` (4 instances, 1 run) |
+| Consistent hashing | `p04_hashing/ConsistentHashRing` (virtual nodes, replicas) | ~20 % of keys move when a 5th node joins |
+| Rate limiting | `p05_ratelimit/TokenBucketRateLimiter`, `RedisTokenBucket` (Lua, server time) | burst + refill, shared bucket across instances |
 
 ## Locks: the uncomfortable truth
 

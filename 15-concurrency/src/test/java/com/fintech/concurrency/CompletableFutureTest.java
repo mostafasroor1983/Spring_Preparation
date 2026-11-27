@@ -1,7 +1,7 @@
 package com.fintech.concurrency;
 
-import com.fintech.concurrency.async.FxQuoteService;
-import com.fintech.concurrency.async.FxQuoteService.Provider;
+import com.fintech.concurrency.p03_async.FxQuoteService;
+import com.fintech.concurrency.p03_async.FxQuoteService.Provider;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 

@@ -144,13 +144,13 @@ A `DelegatingDataSource` that can be switched per test to:
 
 | File | Concept |
 |---|---|
-| `service/ConnectionProbeService` | Holds connections to exhaust the pool. Shows `REQUIRES_NEW` taking a second connection. |
-| `service/IsolationDemoService` | Isolation levels per method |
-| `service/TransferService` | Read-modify-write, `FOR UPDATE`, atomic update, optimistic, ordered locking |
-| `service/RetryingTransferService` | Retry outside the transaction, with jitter |
-| `service/WorkQueueService` | `SKIP LOCKED`, dialect-aware |
-| `domain/Customer`, `Account`, `WorkItem` | N+1 fixture, `@Version`, queue item |
-| `chaos/ChaosDataSource`, `ChaosConfig` | Failure injection |
+| `p03_service/ConnectionProbeService` | Holds connections to exhaust the pool. Shows `REQUIRES_NEW` taking a second connection. |
+| `p03_service/IsolationDemoService` | Isolation levels per method |
+| `p03_service/TransferService` | Read-modify-write, `FOR UPDATE`, atomic update, optimistic, ordered locking |
+| `p03_service/RetryingTransferService` | Retry outside the transaction, with jitter |
+| `p03_service/WorkQueueService` | `SKIP LOCKED`, dialect-aware |
+| `p01_domain/Customer`, `Account`, `WorkItem` | N+1 fixture, `@Version`, queue item |
+| `p04_chaos/ChaosDataSource`, `ChaosConfig` | Failure injection |
 | `test/AbstractDbDeepDiveTest` | All scenarios. `H2DbDeepDiveTest` and `PostgresDbDeepDiveTest` (`@Tag("docker")`) extend it. |
 | `test/PoolSelfDeadlockTest` | Pool size 1 + `REQUIRES_NEW` |
 

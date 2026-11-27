@@ -1,6 +1,6 @@
 # P17: Duplicate payment detection
 
-**Code:** `src/main/java/com/fintech/problems/p17/DuplicatePaymentDetector.java` · **Test:** `src/test/java/com/fintech/problems/p17/DuplicatePaymentDetectorTest.java`
+**Code:** `src/main/java/com/fintech/problems/p17_duplicate_detection/DuplicatePaymentDetector.java` · **Test:** `src/test/java/com/fintech/problems/p17_duplicate_detection/DuplicatePaymentDetectorTest.java`
 
 ## Problem
 

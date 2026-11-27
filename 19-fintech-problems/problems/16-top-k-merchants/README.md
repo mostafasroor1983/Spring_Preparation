@@ -1,6 +1,6 @@
 # P16: Top-K merchants by volume
 
-**Code:** `src/main/java/com/fintech/problems/p16/TopMerchants.java` · **Test:** `src/test/java/com/fintech/problems/p16/TopMerchantsTest.java`
+**Code:** `src/main/java/com/fintech/problems/p16_top_k_merchants/TopMerchants.java` · **Test:** `src/test/java/com/fintech/problems/p16_top_k_merchants/TopMerchantsTest.java`
 
 ## Problem
 

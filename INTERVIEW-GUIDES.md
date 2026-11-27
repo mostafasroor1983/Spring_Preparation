@@ -9,6 +9,8 @@ Every module has an `INTERVIEW-GUIDE.md` next to its `README.md`. The README is 
 5. **Interview Q&A:** graded Fundamentals → Intermediate → Senior → Scenario.
 6. **Hands-on drills:** small changes to make against the real tests.
 
+Packages inside every module are numbered in dependency order (`p01_…`, `p02_…`); [STUDY-ROADMAP.md](STUDY-ROADMAP.md) explains the convention, and each module's `STUDY-ORDER.md` gives the package graph, stages and checkpoints.
+
 Suggested order: 01–05 (Spring core), 06–08 (data), 09–11 (distributed), 12–16 (production), 17–18 (delivery), then 19–21 (coding and design rounds). For a 2-hour cram, use [INTERVIEW-CHEATSHEET.md](INTERVIEW-CHEATSHEET.md).
 
 | # | Guide | Covers | Questions answered |

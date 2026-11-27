@@ -21,10 +21,10 @@ resilience4j:
         exponential-backoff-multiplier: 2
         enable-randomized-wait: false
         retry-exceptions:
-          - com.fintech.resilience.psp.PspUnavailableException
+          - com.fintech.resilience.p01_psp.PspUnavailableException
           - java.util.concurrent.TimeoutException
         ignore-exceptions:
-          - com.fintech.resilience.psp.PspDeclinedException
+          - com.fintech.resilience.p01_psp.PspDeclinedException
   circuitbreaker:
     instances:
       psp:
@@ -36,10 +36,10 @@ resilience4j:
         permitted-number-of-calls-in-half-open-state: 2
         automatic-transition-from-open-to-half-open-enabled: true
         record-exceptions:
-          - com.fintech.resilience.psp.PspUnavailableException
+          - com.fintech.resilience.p01_psp.PspUnavailableException
           - java.util.concurrent.TimeoutException
         ignore-exceptions:
-          - com.fintech.resilience.psp.PspDeclinedException   # a decline is not a PSP failure
+          - com.fintech.resilience.p01_psp.PspDeclinedException   # a decline is not a PSP failure
         register-health-indicator: true
   timelimiter:
     instances:

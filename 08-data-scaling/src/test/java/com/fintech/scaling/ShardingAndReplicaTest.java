@@ -1,9 +1,9 @@
 package com.fintech.scaling;
 
-import com.fintech.scaling.replica.ReplicaRoutingDataSource;
-import com.fintech.scaling.replica.ReplicatedBalanceStore;
-import com.fintech.scaling.sharding.ReshardingPlanner;
-import com.fintech.scaling.sharding.ShardedAccountStore;
+import com.fintech.scaling.p02_replica.ReplicaRoutingDataSource;
+import com.fintech.scaling.p02_replica.ReplicatedBalanceStore;
+import com.fintech.scaling.p03_sharding.ReshardingPlanner;
+import com.fintech.scaling.p03_sharding.ShardedAccountStore;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

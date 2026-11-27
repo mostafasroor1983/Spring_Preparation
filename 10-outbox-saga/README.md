@@ -2,16 +2,16 @@
 
 **Package:** `com.fintech.outbox` · **Run:** `mvn -q test -pl 10-outbox-saga`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Pattern | Code | Test |
 |---|---|---|
 | Transactional outbox | `TransferService.requestTransfer` writes business row + `outbox` row in one tx | `outboxRowIsWrittenAtomicallyWithTheBusinessChange` |
 | Polling relay (at-least-once) | `OutboxRelay.relayOnce` | `relayPublishesInSequenceOrder...`, crash-after-publish injection |
-| CDC alternative | `cdc/CdcOutboxRouter` (Debezium envelope -> message) | `cdcEnvelopeFromDebeziumIsRoutedLikeTheRelayWould` |
-| Inbox dedup | `inbox/InboxRepository` + `NotificationConsumer` (inbox insert + effect in one tx) | relay crash and broker duplicate injections |
-| Orchestrated saga | `saga/orchestration/TransferSagaOrchestrator` with persisted `saga_instances`, resume, compensation | happy path, step failure, insufficient funds, crash + resume |
-| Choreographed saga | `saga/choreography/ChoreographedTransferSaga` (two "services" reacting to events) | event chain, compensation via `CreditFailed` |
+| CDC alternative | `p04_cdc/CdcOutboxRouter` (Debezium envelope -> message) | `cdcEnvelopeFromDebeziumIsRoutedLikeTheRelayWould` |
+| Inbox dedup | `p05_inbox/InboxRepository` + `NotificationConsumer` (inbox insert + effect in one tx) | relay crash and broker duplicate injections |
+| Orchestrated saga | `p06_saga_orchestration/TransferSagaOrchestrator` with persisted `saga_instances`, resume, compensation | happy path, step failure, insufficient funds, crash + resume |
+| Choreographed saga | `p07_saga_choreography/ChoreographedTransferSaga` (two "services" reacting to events) | event chain, compensation via `CreditFailed` |
 
 ## The dual-write problem and its fix
 

@@ -1,8 +1,8 @@
 package com.fintech.boot;
 
-import com.fintech.boot.autoconfig.FraudCheckAutoConfiguration;
-import com.fintech.boot.autoconfig.FraudChecker;
-import com.fintech.boot.autoconfig.ThresholdFraudChecker;
+import com.fintech.boot.p03_autoconfig.FraudCheckAutoConfiguration;
+import com.fintech.boot.p03_autoconfig.FraudChecker;
+import com.fintech.boot.p03_autoconfig.ThresholdFraudChecker;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.autoconfigure.AutoConfigurations;
 import org.springframework.boot.test.context.runner.ApplicationContextRunner;

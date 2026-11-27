@@ -1,6 +1,6 @@
 # P13: Balance as of a date (bitemporal)
 
-**Code:** `src/main/java/com/fintech/problems/p13/BitemporalBalance.java` · **Test:** `src/test/java/com/fintech/problems/p13/BitemporalBalanceTest.java`
+**Code:** `src/main/java/com/fintech/problems/p13_bitemporal_balance/BitemporalBalance.java` · **Test:** `src/test/java/com/fintech/problems/p13_bitemporal_balance/BitemporalBalanceTest.java`
 
 ## Problem
 

@@ -1,5 +1,7 @@
 package com.fintech.kafka;
 
+import com.fintech.kafka.p01_model.Topics;
+
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.kafka.test.context.EmbeddedKafka;
 import org.springframework.test.annotation.DirtiesContext;

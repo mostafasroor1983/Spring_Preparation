@@ -1,6 +1,6 @@
 package com.fintech.resilience;
 
-import com.fintech.resilience.shedding.LoadShedder;
+import com.fintech.resilience.p02_shedding.LoadShedder;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;

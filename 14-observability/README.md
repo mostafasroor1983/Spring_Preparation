@@ -2,18 +2,18 @@
 
 **Package:** `com.fintech.observability` · **Run:** `mvn -q test -pl 14-observability`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Concern | Code | Test |
 |---|---|---|
-| Observation API (timer + span + logs in one) | `payment/PaymentService` (`Observation.createNotStarted(...).observe(...)`) | timer counts per error tag, span attributes, error status |
+| Observation API (timer + span + logs in one) | `p02_payment/PaymentService` (`Observation.createNotStarted(...).observe(...)`) | timer counts per error tag, span attributes, error status |
 | Business metrics | `payments.processed{outcome,currency}` counter, `payments.amount` summary | `businessMetricsTimersAndSloSlisAreRecorded` |
 | Distributed tracing (OTel bridge, W3C) | auto-instrumented server + `RestClient` from the observed builder | one trace id across 4 spans; downstream receives `traceparent` |
-| Correlation id | `web/CorrelationIdFilter` (validate/generate, MDC, response header, span tag) + client interceptor | header echoed, forwarded downstream, in logs; log-injection value replaced |
+| Correlation id | `p01_web/CorrelationIdFilter` (validate/generate, MDC, response header, span tag) + client interceptor | header echoed, forwarded downstream, in logs; log-injection value replaced |
 | Log correlation | `logging.pattern.level` with `traceId`, `spanId`, `correlationId` | `OutputCaptureExtension` asserts both ids in log lines |
 | Prometheus | `/actuator/prometheus`, SLO buckets (100ms/300ms/1s), common `application` tag | `prometheusScrapeExposesSloBuckets...` |
-| SLIs from live metrics | `slo/LiveSloService` (availability, latency via SLO bucket) | 19/20 good after a fault-injected 502 |
-| SLO alerting | `slo/Slo`, `slo/BurnRateAlerter`, `prometheus/slo-alerts.yml` | fast burn pages, resolved incident resets, blip ignored, slow burn tickets |
+| SLIs from live metrics | `p03_slo/LiveSloService` (availability, latency via SLO bucket) | 19/20 good after a fault-injected 502 |
+| SLO alerting | `p03_slo/Slo`, `p03_slo/BurnRateAlerter`, `prometheus/slo-alerts.yml` | fast burn pages, resolved incident resets, blip ignored, slow burn tickets |
 
 Tests use `@AutoConfigureObservability` (Boot test slices disable tracing/metrics export otherwise) and an `InMemorySpanExporter` with a `SimpleSpanProcessor`.
 

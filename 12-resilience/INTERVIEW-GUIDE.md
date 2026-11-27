@@ -147,11 +147,11 @@ Result pending(..., Exception e)                 → PENDING    (PSP unavailable
 
 | Class | Concept | Test |
 |---|---|---|
-| `psp/ResilientPaymentService` | Annotations, fallbacks, aspect order | `ResilientPaymentServiceSpringTest` |
-| `psp/PspClient`, `FakePsp` | Controllable fake (fail N times, slow, decline) | all |
-| `psp/PspUnavailableException`, `PspDeclinedException` | Retryable vs business exception | all |
-| `shedding/LoadShedder` | Priority-aware permits | `LoadSheddingTest` |
-| `shedding/LoadSheddingFilter` | Servlet filter: 503 + `Retry-After`, exception transparency | `LoadSheddingFilterTest` |
+| `p01_psp/ResilientPaymentService` | Annotations, fallbacks, aspect order | `ResilientPaymentServiceSpringTest` |
+| `p01_psp/PspClient`, `FakePsp` | Controllable fake (fail N times, slow, decline) | all |
+| `p01_psp/PspUnavailableException`, `PspDeclinedException` | Retryable vs business exception | all |
+| `p02_shedding/LoadShedder` | Priority-aware permits | `LoadSheddingTest` |
+| `p02_shedding/LoadSheddingFilter` | Servlet filter: 503 + `Retry-After`, exception transparency | `LoadSheddingFilterTest` |
 | (programmatic) `CircuitBreaker`, `Bulkhead`, `TimeLimiter`, `Retry` | State machines without Spring | `CircuitBreakerBulkheadTimeoutTest`, `RetryBackoffJitterTest` |
 | `RestClient` timeouts | Connect and read | `HttpTimeoutTest` |
 

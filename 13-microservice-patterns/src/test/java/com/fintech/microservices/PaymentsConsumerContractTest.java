@@ -1,8 +1,8 @@
 package com.fintech.microservices;
 
-import com.fintech.microservices.payments.PaymentsApplication;
-import com.fintech.microservices.payments.client.AccountNotFoundException;
-import com.fintech.microservices.payments.client.LedgerClient;
+import com.fintech.microservices.p02_payments.PaymentsApplication;
+import com.fintech.microservices.p02_payments.p02_client.AccountNotFoundException;
+import com.fintech.microservices.p02_payments.p02_client.LedgerClient;
 import com.sun.net.httpserver.HttpServer;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;

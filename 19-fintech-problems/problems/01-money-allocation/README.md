@@ -1,6 +1,6 @@
 # P01: Split money without losing a cent
 
-**Code:** `src/main/java/com/fintech/problems/p01/MoneyAllocator.java` · **Test:** `src/test/java/com/fintech/problems/p01/MoneyAllocatorTest.java`
+**Code:** `src/main/java/com/fintech/problems/p01_money_allocation/MoneyAllocator.java` · **Test:** `src/test/java/com/fintech/problems/p01_money_allocation/MoneyAllocatorTest.java`
 
 ## Problem
 

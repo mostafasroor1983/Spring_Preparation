@@ -1,8 +1,8 @@
 package com.fintech.internals;
 
-import com.fintech.internals.tx.AuditEventListener;
-import com.fintech.internals.tx.AuditRepository;
-import com.fintech.internals.tx.OuterTxService;
+import com.fintech.internals.p03_tx.AuditEventListener;
+import com.fintech.internals.p03_tx.AuditRepository;
+import com.fintech.internals.p03_tx.OuterTxService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -105,11 +105,11 @@ class Q20to30TransactionalTest {
         assertThat(outer.callNotSupportedInsideTransaction()).isFalse(); // outer tx suspended, runs without one
     }
 
-    private com.fintech.internals.tx.InnerTxService outerInner() {
+    private com.fintech.internals.p03_tx.InnerTxService outerInner() {
         return innerService;
     }
 
-    @Autowired com.fintech.internals.tx.InnerTxService innerService;
+    @Autowired com.fintech.internals.p03_tx.InnerTxService innerService;
 
     @Test
     @DisplayName("Q28: How is @Transactional(timeout) enforced?")

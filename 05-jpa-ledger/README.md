@@ -2,17 +2,17 @@
 
 **Package:** `com.fintech.jpa` · **Run:** `mvn -q test -pl 05-jpa-ledger`
 
-**Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 ## What is in here
 
 | Piece | Demonstrates |
 |---|---|
 | `db/migration/V1..V3` | Flyway 10 versioned migrations: `NUMERIC(19,4)` money, check constraints, unique `(account_id, reference)` idempotency guard, seed data. |
-| `domain/Account` | Rich entity (no setters), `@Version` optimistic locking, domain exceptions. |
-| `domain/LedgerEntry` | `@Immutable` append-only journal line with `balance_after`. |
-| `repo/*` | Derived queries, `@Lock(PESSIMISTIC_WRITE)`, JPQL aggregate for reconciliation. |
-| `service/LedgerService` | One transaction = account update + ledger insert; reconciliation check. |
+| `p01_domain/Account` | Rich entity (no setters), `@Version` optimistic locking, domain exceptions. |
+| `p01_domain/LedgerEntry` | `@Immutable` append-only journal line with `balance_after`. |
+| `p02_repo/*` | Derived queries, `@Lock(PESSIMISTIC_WRITE)`, JPQL aggregate for reconciliation. |
+| `p03_service/LedgerService` | One transaction = account update + ledger insert; reconciliation check. |
 | Tests | `@SpringBootTest` with real transactions (stale version, immutability, scale, constraints) and a `@DataJpaTest` slice. |
 
 Key configuration: `spring.jpa.hibernate.ddl-auto=validate` + `spring.flyway.enabled=true`. Hibernate never creates or alters tables; it only verifies the mapping. `open-in-view=false` so no connection is pinned to an HTTP thread.

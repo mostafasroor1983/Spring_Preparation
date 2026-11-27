@@ -1,12 +1,12 @@
 package com.fintech.outbox;
 
-import com.fintech.outbox.domain.AccountRepository;
-import com.fintech.outbox.domain.TransferService;
-import com.fintech.outbox.saga.choreography.ChoreographedTransferSaga;
-import com.fintech.outbox.saga.orchestration.SagaRepository;
-import com.fintech.outbox.saga.orchestration.TransferSagaOrchestrator;
-import com.fintech.outbox.saga.orchestration.TransferSagaOrchestrator.Outcome;
-import com.fintech.outbox.saga.orchestration.TransferSagaOrchestrator.TransferCommand;
+import com.fintech.outbox.p03_domain.AccountRepository;
+import com.fintech.outbox.p03_domain.TransferService;
+import com.fintech.outbox.p07_saga_choreography.ChoreographedTransferSaga;
+import com.fintech.outbox.p06_saga_orchestration.SagaRepository;
+import com.fintech.outbox.p06_saga_orchestration.TransferSagaOrchestrator;
+import com.fintech.outbox.p06_saga_orchestration.TransferSagaOrchestrator.Outcome;
+import com.fintech.outbox.p06_saga_orchestration.TransferSagaOrchestrator.TransferCommand;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

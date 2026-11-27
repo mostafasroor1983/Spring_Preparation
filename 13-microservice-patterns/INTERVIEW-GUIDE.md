@@ -91,7 +91,7 @@ The BFF is owned by the frontend team, with one per client type (mobile, web, pa
 - **Secrets** come from Vault or Kubernetes Secrets, never plain Git. Config Server can decrypt `{cipher}` values, but a secret manager is better.
 - **Refresh:** `@RefreshScope` + `/actuator/refresh` or Spring Cloud Bus. Prefer immutable configuration plus a rolling restart for anything that matters (module 01).
 
-### 2.6 Strangler fig (`payments/strangler/*`)
+### 2.6 Strangler fig (`p02_payments/p05_strangler/*`)
 
 ```
 client → AccountQueryFacade → StranglerRouter(customerId)
@@ -122,7 +122,7 @@ At every step, rolling back is a config change.
 
 In production this is Envoy, Istio or Linkerd: mTLS, retries, circuit breaking, telemetry and traffic shifting, without code changes. The costs are an extra hop, CPU and memory per pod, and operational complexity.
 
-### 2.8 Anti-corruption layer (`payments/acl/*`)
+### 2.8 Anti-corruption layer (`p02_payments/p03_acl/*`)
 
 `LegacyCoreBanking` returns a `LegacyAccountRecord`, and `CoreBankingAntiCorruptionLayer` translates it into the domain `Account`:
 
@@ -150,15 +150,15 @@ Corrupt data is **rejected at the boundary** (`rejectsCorruptLegacyDataAtTheBoun
 | Area | Classes | Tests |
 |---|---|---|
 | Discovery | `eurekatest/EurekaServerTestApp`, `EurekaJersey3ClientConfig` | `EurekaDiscoveryTest` |
-| Feign | `payments/client/LedgerClient`, `LedgerClientConfig`, `AccountNotFoundException` | `FeignBffStranglerTest` |
+| Feign | `p02_payments/p02_client/LedgerClient`, `LedgerClientConfig`, `AccountNotFoundException` | `FeignBffStranglerTest` |
 | Gateway | `gatewaytest/GatewayTestApp` (routes in YAML) | `ApiGatewayTest` |
-| BFF | `payments/bff/MobileBffController` | `FeignBffStranglerTest` |
-| Config | `configtest/ConfigServerTestApp`, `payments/PaymentLimits` | `ConfigServerTest` |
-| Strangler | `payments/strangler/*` | `stranglerRoutes...` |
-| Sidecar | `sidecar/SidecarProxy` | `SidecarProxyTest` |
-| ACL | `payments/acl/*` | `AntiCorruptionLayerTest` |
+| BFF | `p02_payments/p04_bff/MobileBffController` | `FeignBffStranglerTest` |
+| Config | `configtest/ConfigServerTestApp`, `p02_payments/PaymentLimits` | `ConfigServerTest` |
+| Strangler | `p02_payments/p05_strangler/*` | `stranglerRoutes...` |
+| Sidecar | `p03_sidecar/SidecarProxy` | `SidecarProxyTest` |
+| ACL | `p02_payments/p03_acl/*` | `AntiCorruptionLayerTest` |
 | Contracts | `test/.../Contracts`, JSON files | provider + consumer tests |
-| Apps | `ledger/LedgerServiceApplication`, `payments/PaymentsApplication`, `test/.../Apps` | all |
+| Apps | `p01_ledger/LedgerServiceApplication`, `p02_payments/PaymentsApplication`, `test/.../Apps` | all |
 
 ---
 
