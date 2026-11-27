@@ -12,4 +12,12 @@ public final class IdempotencyExceptions {
     public static class InProgressException extends RuntimeException {
         public InProgressException(String key) { super("Request with idempotency key " + key + " is still in progress"); }
     }
+
+    /**
+     * This attempt's reservation was taken over (it ran longer than the in-progress timeout and another attempt
+     * claimed the key). Thrown inside the business transaction, so this attempt's effect rolls back. Map to HTTP 409.
+     */
+    public static class ReservationLostException extends RuntimeException {
+        public ReservationLostException(String key) { super("Reservation for idempotency key " + key + " was taken over by another attempt"); }
+    }
 }

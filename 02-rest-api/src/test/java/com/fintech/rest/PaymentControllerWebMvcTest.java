@@ -18,6 +18,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.UUID;
 
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
@@ -83,6 +84,21 @@ class PaymentControllerWebMvcTest {
         mvc.perform(post("/api/v1/payments").contentType(MediaType.APPLICATION_JSON).content(VALID))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON));
+    }
+
+    @Test
+    void idempotencyKeyOutOfBoundsIs400ValidationErrorNot500() throws Exception {
+        // Regression: header constraints are enforced by method validation (ConstraintViolationException), which had
+        // no handler and fell through to the catch-all: a client typo became a 500 plus an ERROR log line.
+        for (String key : new String[]{"abc", "k".repeat(129)}) {
+            mvc.perform(post("/api/v1/payments").contentType(MediaType.APPLICATION_JSON)
+                            .header("Idempotency-Key", key).content(VALID))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                    .andExpect(jsonPath("$.type").value("https://api.fintech.example/problems/validation-error"))
+                    .andExpect(jsonPath("$.errors.idempotencyKey").exists());
+        }
+        verifyNoInteractions(paymentService);
     }
 
     @Test

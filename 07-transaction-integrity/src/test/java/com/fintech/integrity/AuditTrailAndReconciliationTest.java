@@ -9,14 +9,22 @@ import com.fintech.integrity.reconciliation.ReconciliationService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 @SpringBootTest
 class AuditTrailAndReconciliationTest {
@@ -46,6 +54,57 @@ class AuditTrailAndReconciliationTest {
         assertThat(audit.verifyChain()).contains(tamperedId);
 
         tx.executeWithoutResult(s -> jdbc.update("update audit_events set actor = 'bob' where id = ?", tamperedId)); // restore for other tests
+        assertThat(audit.verifyChain()).isEmpty();
+    }
+
+    @Test
+    void failureInjection_concurrentPostingsNeverForkTheChain() throws Exception {
+        // Regression: record() used to read the last hash without a lock, so concurrent postings linked to the
+        // same predecessor and verifyChain() reported tampering that never happened.
+        int threads = 16, postsEach = 5;
+        List<String[]> pairs = new ArrayList<>();
+        for (int i = 0; i < threads; i++) {
+            String run = UUID.randomUUID().toString().substring(0, 8);
+            pairs.add(new String[]{ledger.open("CASH:" + run, AccountType.ASSET).getCode(),
+                                   ledger.open("WALLET:" + run, AccountType.LIABILITY).getCode()});
+        }
+        long before = jdbc.queryForObject("select count(*) from audit_events", Long.class);
+        ExecutorService pool = Executors.newFixedThreadPool(threads);
+        try {
+            CountDownLatch start = new CountDownLatch(1);
+            List<Future<?>> done = new ArrayList<>();
+            for (int i = 0; i < threads; i++) {
+                String[] pair = pairs.get(i);
+                done.add(pool.submit(() -> {
+                    start.await();
+                    for (int j = 0; j < postsEach; j++) {
+                        ledger.post("race-" + UUID.randomUUID(), "deposit",
+                                List.of(PostingCommand.debit(pair[0], BigDecimal.ONE), PostingCommand.credit(pair[1], BigDecimal.ONE)), "load");
+                    }
+                    return null;
+                }));
+            }
+            start.countDown();
+            for (Future<?> f : done) f.get(60, TimeUnit.SECONDS);
+        } finally {
+            pool.shutdownNow();
+        }
+        assertThat(jdbc.queryForObject("select count(*) from audit_events", Long.class)).isEqualTo(before + threads * postsEach);
+        assertThat(audit.verifyChain()).isEmpty();
+    }
+
+    @Test
+    void failureInjection_databaseRejectsAForkedRowWrittenBehindTheServicesBack() {
+        String run = UUID.randomUUID().toString().substring(0, 8);
+        String cash = ledger.open("CASH:" + run, AccountType.ASSET).getCode();
+        String w = ledger.open("WALLET:" + run, AccountType.LIABILITY).getCode();
+        ledger.post("f1-" + run, "deposit", List.of(PostingCommand.debit(cash, BigDecimal.TEN), PostingCommand.credit(w, BigDecimal.TEN)), "alice");
+        String takenPrev = jdbc.queryForObject("select prev_hash from audit_events order by id desc limit 1", String.class);
+
+        assertThatThrownBy(() -> tx.executeWithoutResult(s -> jdbc.update(
+                "insert into audit_events(entity_type, entity_id, action, actor, payload, prev_hash, hash, created_at) values (?,?,?,?,?,?,?,?)",
+                "JournalEntry", "x", "POSTED", "mallory", "{}", takenPrev, "f".repeat(64), java.sql.Timestamp.from(java.time.Instant.now()))))
+                .isInstanceOf(DataIntegrityViolationException.class);
         assertThat(audit.verifyChain()).isEmpty();
     }
 

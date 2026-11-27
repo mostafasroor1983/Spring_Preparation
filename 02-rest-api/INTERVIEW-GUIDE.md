@@ -42,7 +42,7 @@ Tomcat -> Filter chain -> DispatcherServlet
 | Syntax / JSON | Jackson | malformed JSON, `"amount": "abc"` | `HttpMessageNotReadableException` → 400 `malformed-request` |
 | Shape | Bean Validation on the DTO | `@Digits(integer=15, fraction=4)`, `@Pattern`, `@Size` | `MethodArgumentNotValidException` → 400 `validation-error` with every field |
 | Custom constraint | `@ValidCurrency` + `CurrencyValidator` | ISO 4217 check, case-insensitive | same as above |
-| Header | `@RequestHeader @NotBlank @Size(8..128)` | `Idempotency-Key` | missing header → 400 |
+| Header | `@RequestHeader @NotBlank @Size(8..128)` | `Idempotency-Key` | missing → 400 (`MissingRequestHeaderException`); out of range → `ConstraintViolationException` → 400 `validation-error` |
 | Business rule | service code | debtor == creditor | `BusinessRuleException` → 422 `business-rule-violation` |
 
 **Why `@Digits(integer = 15, fraction = 4)`?** The database column is `NUMERIC(19,4)`. If the API accepts values the column cannot hold, the failure appears deep in the persistence layer as a 500. Validate the same bounds at the edge.
@@ -133,6 +133,7 @@ Tomcat -> Filter chain -> DispatcherServlet
 2. **`double` amounts.** `0.1 + 0.2 != 0.3`. Also, Jackson can turn a large `BigDecimal` into scientific notation (`1E+3`). Set `spring.jackson.generator.write-bigdecimal-as-plain=true`, or serialise money as a string.
 3. **Validation only in the DTO.** Batch jobs or Kafka consumers bypass the controller, so invariants must also live in the domain.
 4. **Catch-all handler that swallows framework errors.** A 405 becomes a 500. Extending `ResponseEntityExceptionHandler` keeps the correct codes.
+   - **No handler for method validation.** Constraints on headers and path variables raise `ConstraintViolationException` (with `@Validated` on the class) or `HandlerMethodValidationException` (Spring 6.1+ built-in). This module originally handled neither, so a 3-character `Idempotency-Key` returned a 500 and logged an ERROR (`idempotencyKeyOutOfBoundsIs400ValidationErrorNot500`).
 5. **Error messages with internals.** SQL, class names and stack traces help attackers.
 6. **Idempotency key without a payload check.** The client reuses a key for a different payment and silently gets the old one.
 7. **Unbounded list endpoints.** Use pagination with a capped max page size, or cursor pagination for append-heavy tables.

@@ -14,17 +14,20 @@ public class IdempotencyRecord {
     @Enumerated(EnumType.STRING) @Column(nullable = false, length = 12) private Status status;
     @Column(name = "response_body", length = 4000) private String responseBody;
     @Column(name = "created_at", nullable = false) private Instant createdAt;
+    @Column(name = "owner_token", nullable = false, length = 36) private String ownerToken;
+    @Column(name = "reserved_at", nullable = false) private Instant reservedAt;
 
     protected IdempotencyRecord() {}
 
-    IdempotencyRecord(String key, String requestHash, Instant createdAt) {
-        this.key = key; this.requestHash = requestHash; this.status = Status.IN_PROGRESS; this.createdAt = createdAt;
+    IdempotencyRecord(String key, String requestHash, String ownerToken, Instant now) {
+        this.key = key; this.requestHash = requestHash; this.status = Status.IN_PROGRESS;
+        this.ownerToken = ownerToken; this.createdAt = now; this.reservedAt = now;
     }
-
-    void complete(String responseBody) { this.status = Status.COMPLETED; this.responseBody = responseBody; }
 
     public String getKey() { return key; }
     public String getRequestHash() { return requestHash; }
     public Status getStatus() { return status; }
     public String getResponseBody() { return responseBody; }
+    public String getOwnerToken() { return ownerToken; }
+    public Instant getReservedAt() { return reservedAt; }
 }

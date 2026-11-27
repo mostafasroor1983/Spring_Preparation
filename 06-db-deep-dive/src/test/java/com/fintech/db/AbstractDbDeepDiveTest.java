@@ -148,19 +148,26 @@ abstract class AbstractDbDeepDiveTest {
         // Fix C is @Version (see optimisticConflicts...): the second writer fails instead of silently losing data.
     }
 
-    /** T1 reads, T2 reads, T1 writes+commits, T2 writes+commits. With FOR UPDATE, T2's read blocks until T1 commits. */
+    /**
+     * T1 reads, T2 reads, T1 writes+commits, T2 writes+commits.
+     * Without a lock the interleaving is forced with latches (T1 writes only after T2 has read), so the lost update
+     * happens every time. With FOR UPDATE, T2's read blocks until T1 commits, so T1 cannot wait for it: T1 just gives
+     * T2 a head start, and the result (120) is correct whether or not T2 got there in time.
+     */
     private void runTwoInterleavedIncrements(long id, boolean forUpdate) throws Exception {
         CountDownLatch t1Read = new CountDownLatch(1);
         CountDownLatch t2Started = new CountDownLatch(1);
+        CountDownLatch t2Read = new CountDownLatch(1);
         Future<?> t1 = pool.submit(() -> iso.readModifyWrite(TransactionDefinition.ISOLATION_READ_COMMITTED, id, BigDecimal.TEN, forUpdate, () -> {
             t1Read.countDown();
             await(t2Started);
-            sleep(300); // give T2 time to read (or to block on the lock)
+            if (forUpdate) sleep(300);   // T2 is (or soon will be) blocked on our row lock
+            else await(t2Read);          // T2 has read the same stale value: the lost update is now certain
         }));
         Future<?> t2 = pool.submit(() -> {
             await(t1Read);
             t2Started.countDown();
-            iso.readModifyWrite(TransactionDefinition.ISOLATION_READ_COMMITTED, id, BigDecimal.TEN, forUpdate, () -> {});
+            iso.readModifyWrite(TransactionDefinition.ISOLATION_READ_COMMITTED, id, BigDecimal.TEN, forUpdate, t2Read::countDown);
         });
         t1.get(15, TimeUnit.SECONDS);
         t2.get(15, TimeUnit.SECONDS);

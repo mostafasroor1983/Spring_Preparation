@@ -33,13 +33,13 @@ class CompletableFutureTest {
 
     @Test
     void parallelFanOutPicksBestAndRunsConcurrently() {
-        var svc = new FxQuoteService(List.of(provider("A", "1.0852", 100, false), provider("B", "1.0849", 120, false), provider("C", "1.0860", 90, false)),
-                io, Duration.ofMillis(500));
+        var svc = new FxQuoteService(List.of(provider("A", "1.0852", 300, false), provider("B", "1.0849", 360, false), provider("C", "1.0860", 270, false)),
+                io, Duration.ofMillis(1_500));
         long start = System.nanoTime();
         var best = svc.bestQuote("EURUSD").join().orElseThrow();
         long ms = (System.nanoTime() - start) / 1_000_000;
         assertThat(best.provider()).isEqualTo("B");
-        assertThat(ms).isLessThan(250);   // ~max(latencies), not their sum (310 ms)
+        assertThat(ms).isLessThan(700);   // ~max(latencies) = 360 ms, not their sum (930 ms): wide margin for slow CI
     }
 
     @Test

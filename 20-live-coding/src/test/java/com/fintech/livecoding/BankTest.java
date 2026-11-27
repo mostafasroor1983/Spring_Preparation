@@ -77,4 +77,24 @@ class BankTest {
         pool.awaitTermination(10, TimeUnit.SECONDS);
         assertThat(bank.balance("A")).isEqualByComparingTo("99.00");
     }
+
+    @Test
+    void oneTransferIdReusedOnDifferentAccountPairsMovesMoneyOnlyOnce() throws Exception {
+        // Regression: the re-check under the lock only serialises callers that share an account pair. The same id on
+        // A->B and C->D takes disjoint locks, so both used to pass the check and both moved money.
+        bank.open("C", new BigDecimal("100.00"));
+        bank.open("D", new BigDecimal("0.00"));
+        for (int round = 0; round < 200; round++) {
+            String id = "dup-" + round;
+            CyclicBarrier together = new CyclicBarrier(2);
+            ExecutorService pool = Executors.newFixedThreadPool(2);
+            Future<Bank.Receipt> ab = pool.submit(() -> { together.await(); return bank.transfer(id, "A", "B", new BigDecimal("0.10")); });
+            Future<Bank.Receipt> cd = pool.submit(() -> { together.await(); return bank.transfer(id, "C", "D", new BigDecimal("0.10")); });
+            assertThat(ab.get(10, TimeUnit.SECONDS)).isEqualTo(cd.get(10, TimeUnit.SECONDS));   // both callers see the one outcome
+            pool.shutdown();
+        }
+        BigDecimal moved = bank.balance("B").subtract(new BigDecimal("50.00")).add(bank.balance("D")); // credits received
+        assertThat(moved).isEqualByComparingTo("20.00");                                   // 200 ids x 0.10, never 2x
+        assertThat(bank.journal()).hasSize(400);                                           // two legs per id, not four
+    }
 }

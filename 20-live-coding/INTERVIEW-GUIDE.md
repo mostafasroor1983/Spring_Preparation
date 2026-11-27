@@ -105,24 +105,26 @@ Tests: `groupingAndReducing`, `averagesSearchesAndFlatMap`, `duplicateIdsAreADat
 1. "Money is `BigDecimal` with scale 2. More decimals is rejected, not rounded silently."
 2. "Validate first: amount > 0, from ≠ to, both accounts exist. We never take locks for bad input."
 3. "Lock both accounts in a **global order** (by id), so A→B and B→A cannot deadlock."
-4. "**Idempotency:** check the transfer id before and *again under the lock*. Two threads with the same id must not both pass."
+4. "**Idempotency:** reserve the transfer id *first*, atomically, with `putIfAbsent`. The first caller executes, and every other caller with that id waits for the same outcome."
 5. "Debit with an overdraft check, credit, then append journal legs. The journal is the audit trail."
 6. "Prove it with a concurrent test where the total money never changes."
 
 ```java
-public Result transfer(String transferId, String fromId, String toId, BigDecimal amount) {
-    validate(...);
-    if (completed.containsKey(transferId)) return completed.get(transferId);   // fast path
-    Account a = get(fromId), b = get(toId);
-    Account first = a.id().compareTo(b.id()) < 0 ? a : b, second = first == a ? b : a;
-    synchronized (first) { synchronized (second) {
-        Result prior = completed.get(transferId);                              // re-check under lock
-        if (prior != null) return prior;
-        if (a.balance().compareTo(amount) < 0) throw new InsufficientFunds(...);
-        a.debit(amount); b.credit(amount);
-        journal.add(debitLeg); journal.add(creditLeg);
-        Result r = Result.ok(transferId); completed.put(transferId, r); return r;
-    }}
+private final Map<String, CompletableFuture<Receipt>> processed = new ConcurrentHashMap<>();
+
+public Receipt transfer(String transferId, String fromId, String toId, BigDecimal amount) {
+    CompletableFuture<Receipt> mine = new CompletableFuture<>();
+    CompletableFuture<Receipt> existing = processed.putIfAbsent(transferId, mine);
+    if (existing != null) return existing.join();               // replay, or wait for the in-flight attempt
+    try {
+        Receipt r = execute(transferId, fromId, toId, amount);  // validate, lock in id order, move, journal
+        mine.complete(r);
+        return r;
+    } catch (RuntimeException e) {                              // unexpected failure: free the id for a retry
+        processed.remove(transferId, mine);
+        mine.completeExceptionally(e);
+        throw e;
+    }
 }
 ```
 
@@ -131,8 +133,9 @@ public Result transfer(String transferId, String fromId, String toId, BigDecimal
 - `validationAndIdempotency`
 - `concurrentOppositeTransfersConserveMoneyWithoutDeadlock`
 - `concurrentReplaysOfOneTransferIdMoveMoneyOnce`
+- `oneTransferIdReusedOnDifferentAccountPairsMovesMoneyOnlyOnce`
 
-**A subtle point.** Idempotency checked only *before* locking is a race: two replays with the same id can both pass the check. The re-check under the lock closes it. With different account pairs, the same transfer id would take different locks, so a global `putIfAbsent` reservation is stronger.
+**A subtle point (a real bug, found and fixed here).** Many candidates check the id before locking and then re-check it under the account locks. That only serialises callers that share an account pair. If the same id is reused on A→B and C→D, the two calls take disjoint locks, both pass the re-check, and both move money. The old version of this class did exactly that: the regression test moved 21.30 instead of 20.00. Reserving the id before taking any account lock closes the gap. A real service does the same thing with a unique key on the idempotency table (module 07).
 
 **Follow-ups.**
 - *In a real service?* Use DB row locks in id order or optimistic `@Version` (module 06), an idempotency-key table (module 07), and a double-entry ledger (module 07).

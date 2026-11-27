@@ -101,8 +101,8 @@ class Q11to19ProxyTest {
              var lite = new AnnotationConfigApplicationContext(LiteConfig.class)) {
             assertThat(full.getBean(FullConfig.B.class).a()).isSameAs(full.getBean(FullConfig.A.class));
             assertThat(lite.getBean(FullConfig.B.class).a()).isNotSameAs(lite.getBean(FullConfig.A.class));
-            assertThat(org.springframework.util.ClassUtils.isCglibProxyClass(full.getBean(FullConfig.class).getClass())).isTrue(); // enhanced, but not a SpringProxy
-            assertThat(org.springframework.util.ClassUtils.isCglibProxyClass(lite.getBean(LiteConfig.class).getClass())).isFalse();
+            assertThat(isCglibEnhanced(full.getBean(FullConfig.class))).isTrue();  // enhanced, but not a SpringProxy
+            assertThat(isCglibEnhanced(lite.getBean(LiteConfig.class))).isFalse();
         }
     }
 
@@ -158,5 +158,10 @@ class Q11to19ProxyTest {
         assertThat(svc.fee(new BigDecimal("100"))).isEqualByComparingTo("1.00");
         assertThatThrownBy(() -> svc.fee(new BigDecimal("-1"))).isInstanceOf(ConstraintViolationException.class);
         assertThatThrownBy(() -> svc.fee(null)).isInstanceOf(ConstraintViolationException.class);
+    }
+
+    /** CGLIB-generated classes carry "$$" in their name (Foo$$SpringCGLIB$$0); replaces deprecated ClassUtils.isCglibProxyClass. */
+    private static boolean isCglibEnhanced(Object bean) {
+        return bean.getClass().getName().contains(org.springframework.util.ClassUtils.CGLIB_CLASS_SEPARATOR);
     }
 }

@@ -13,6 +13,15 @@ import com.fintech.integrity.ledger.LedgerService;
 import com.fintech.integrity.ledger.PostingCommand;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import com.fintech.integrity.idempotency.IdempotencyRecord;
+import java.sql.Timestamp;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.concurrent.CompletableFuture;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
@@ -118,5 +127,101 @@ class IdempotencyTest {
         Integer r2 = idempotency.execute(key, req, Integer.class, () -> calls.incrementAndGet() * 42);
         assertThat(r1).isEqualTo(42).isEqualTo(r2);
         assertThat(calls.get()).isEqualTo(1);
+    }
+
+    // ---- reservation ownership: crash after reserve, slow attempt taken over, in-doubt commit ----
+
+    @Autowired JdbcTemplate jdbc;
+
+    private String postOne(String journalKey) {
+        ledger.post(journalKey, "transfer", List.of(PostingCommand.debit(a, BigDecimal.ONE), PostingCommand.credit(b, BigDecimal.ONE)), "test");
+        return journalKey;
+    }
+
+    @Test
+    void failureInjection_crashAfterReserveDoesNotBlockTheKeyForever() {
+        Map<String, Object> req = Map.of("transfer", "a->b", "amount", 1);
+        idempotency.execute("probe-" + UUID.randomUUID(), req, String.class, () -> "probe");   // learn the stored hash of req
+        String hash = jdbc.queryForObject("select request_hash from idempotency_keys where response_body = ?", String.class, "\"probe\"");
+
+        // A previous attempt reserved the key and the process died: IN_PROGRESS, owned by nobody alive, an hour old.
+        String key = "idem-" + UUID.randomUUID();
+        Timestamp anHourAgo = Timestamp.from(Instant.now().minus(Duration.ofHours(1)));
+        jdbc.update("insert into idempotency_keys(idem_key, request_hash, status, created_at, owner_token, reserved_at) values (?,?,?,?,?,?)",
+                key, hash, "IN_PROGRESS", anHourAgo, "crashed-attempt", anHourAgo);
+
+        String result = idempotency.execute(key, req, String.class, () -> postOne("j-" + UUID.randomUUID()));
+        assertThat(ledger.balance(b)).isEqualByComparingTo("1");
+        assertThat(idempotency.execute(key, req, String.class, () -> postOne("j-" + UUID.randomUUID()))).isEqualTo(result); // replay
+        assertThat(ledger.balance(b)).isEqualByComparingTo("1");
+    }
+
+    @Test
+    void freshInProgressReservationIsStillRejectedWith409() {
+        Map<String, Object> req = Map.of("transfer", "fresh");
+        String key = "idem-" + UUID.randomUUID();
+        CountDownLatch inside = new CountDownLatch(1), release = new CountDownLatch(1);
+        CompletableFuture<String> first = CompletableFuture.supplyAsync(() -> idempotency.execute(key, req, String.class, () -> {
+            inside.countDown();
+            await(release);
+            return "first";
+        }));
+        try {
+            await(inside);
+            assertThatThrownBy(() -> idempotency.execute(key, req, String.class, () -> "second"))
+                    .isInstanceOf(IdempotencyExceptions.InProgressException.class);
+        } finally {
+            release.countDown();
+        }
+        assertThat(first.join()).isEqualTo("first");
+    }
+
+    @Test
+    void failureInjection_slowAttemptThatLostItsReservationRollsBackItsEffect() throws Exception {
+        Map<String, Object> req = Map.of("transfer", "slow");
+        String key = "idem-" + UUID.randomUUID();
+        CountDownLatch inside = new CountDownLatch(1), release = new CountDownLatch(1);
+        CompletableFuture<String> slow = CompletableFuture.supplyAsync(() -> idempotency.execute(key, req, String.class, () -> {
+            inside.countDown();
+            await(release);                                    // stalls (GC pause, slow downstream) without holding locks...
+            return postOne("slow-" + UUID.randomUUID());       // ...then writes its effect in its still-open transaction
+        }));
+        await(inside);
+        // The slow attempt outlives the in-progress timeout (simulated by ageing its reservation)...
+        jdbc.update("update idempotency_keys set reserved_at = ? where idem_key = ?", Timestamp.from(Instant.now().minus(Duration.ofHours(1))), key);
+        // ...so a retry legitimately takes the key over and completes.
+        String retry = idempotency.execute(key, req, String.class, () -> postOne("retry-" + UUID.randomUUID()));
+        release.countDown();
+
+        assertThatThrownBy(() -> slow.get(30, TimeUnit.SECONDS)).hasCauseInstanceOf(IdempotencyExceptions.ReservationLostException.class);
+        assertThat(ledger.balance(b)).isEqualByComparingTo("1");                         // money moved exactly once
+        assertThat(journals.findByIdempotencyKey(retry)).isPresent();
+        assertThat(idempotency.execute(key, req, String.class, () -> "never")).isEqualTo(retry);
+    }
+
+    @Test
+    void failureInjection_inDoubtCommitKeepsTheKeySoTheRetryReplaysInsteadOfRepeating() {
+        Map<String, Object> req = Map.of("transfer", "in-doubt");
+        String key = "idem-" + UUID.randomUUID();
+        // The commit lands, then the caller still sees an exception (e.g. connection dropped while acknowledging).
+        assertThatThrownBy(() -> idempotency.execute(key, req, String.class, () -> {
+            TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+                @Override public void afterCommit() { throw new IllegalStateException("network error after COMMIT"); }
+            });
+            return postOne("doubt-" + UUID.randomUUID());
+        })).hasMessageContaining("after COMMIT");
+
+        assertThat(keys.findById(key)).get().extracting(IdempotencyRecord::getStatus).isEqualTo(IdempotencyRecord.Status.COMPLETED);
+        idempotency.execute(key, req, String.class, () -> postOne("doubt-retry-" + UUID.randomUUID()));
+        assertThat(ledger.balance(b)).isEqualByComparingTo("1");                         // the retry replayed, not repeated
+    }
+
+    private static void await(CountDownLatch latch) {
+        try {
+            if (!latch.await(30, TimeUnit.SECONDS)) throw new IllegalStateException("timed out");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IllegalStateException(e);
+        }
     }
 }

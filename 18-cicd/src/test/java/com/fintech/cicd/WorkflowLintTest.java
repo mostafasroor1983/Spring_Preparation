@@ -40,7 +40,8 @@ class WorkflowLintTest {
     void everyJobHasPinnedActionVersionsAndNoInlineSecrets() throws Exception {
         String all = Files.readString(Path.of("../.github/workflows/ci.yml"));
         all.lines().filter(l -> l.trim().startsWith("- uses:") || l.trim().startsWith("uses:"))
-                .forEach(l -> assertThat(l).as("action must be pinned: " + l).containsPattern("@v?\\d"));
+                // A tag can be moved to malicious code; a full commit SHA cannot (supply-chain hardening).
+                .forEach(l -> assertThat(l).as("action must be pinned to a full commit SHA: " + l).containsPattern("@[0-9a-f]{40}(\\s|$)"));
         assertThat(all).doesNotContainPattern("(?i)(aws_secret_access_key|password)\\s*:\\s*['\"]?[A-Za-z0-9/+]{8,}");
         Map<String, Map<String, Object>> jobs = (Map<String, Map<String, Object>>) workflow().get("jobs");
         Map<String, Object> matrix = (Map<String, Object>) ((Map<String, Object>) jobs.get("build-and-test").get("strategy")).get("matrix");

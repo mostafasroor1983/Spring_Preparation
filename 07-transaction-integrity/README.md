@@ -25,14 +25,26 @@
 
 ```
 POST /transfers  Idempotency-Key: K
-1. INSERT idempotency_keys(K, hash(request), IN_PROGRESS)   -- own tx (REQUIRES_NEW)
-   unique violation -> SELECT: COMPLETED & same hash -> return stored response
-                               COMPLETED & other hash -> 422
-                               IN_PROGRESS -> 409 retry later
-2. BEGIN; business effect; UPDATE key COMPLETED + response; COMMIT   -- one tx
-3. on exception: DELETE key (own tx) and rethrow
+1. INSERT idempotency_keys(K, hash(request), IN_PROGRESS, owner=T, reserved_at=now)   -- own tx (REQUIRES_NEW)
+   unique violation -> SELECT: other hash             -> 422
+                               COMPLETED              -> return stored response
+                               IN_PROGRESS, fresh     -> 409 retry later
+                               IN_PROGRESS, stale     -> CAS take-over (owner=T) and continue
+2. BEGIN; business effect;
+   UPDATE key SET COMPLETED, response WHERE owner=T AND status=IN_PROGRESS   -- 0 rows => lost it => rollback
+   COMMIT                                                                    -- one tx
+3. on exception: DELETE key WHERE owner=T AND status=IN_PROGRESS (own tx), rethrow
 ```
 Why the hash: a client reusing a key with a different payload is a bug you want to surface, not silently serve a stale response.
+
+Why the owner token (`V3__idempotency_reservation_owner.sql`):
+- **Crash after reserve:** a stale reservation (older than `fintech.idempotency.in-progress-timeout`, default 30 s) is taken over instead of returning 409 forever.
+- **Slow attempt overtaken:** its completion is fenced, so its late effect rolls back.
+- **In-doubt commit:** the release deletes only a row that is still IN_PROGRESS for this owner, so a commit that really landed is replayed, not repeated.
+
+## Audit chain concurrency
+
+Appending to the chain is a read-modify-write on "the last hash". `AuditService.record` locks a single `audit_chain_head` row (`SELECT ... FOR UPDATE`) inside the business transaction, and `audit_events.prev_hash` is unique (`V2__audit_chain_head.sql`), so a fork is impossible even for writers that bypass the service. Before this fix, 16 concurrent postings produced a chain that `verifyChain()` reported as tampered (`failureInjection_concurrentPostingsNeverForkTheChain`).
 
 ## 2PC vs saga
 
@@ -57,6 +69,8 @@ Brokers give at-least-once (or Kafka's transactional exactly-once *within Kafka*
 **Q: How do you handle an in-doubt commit (connection dropped during COMMIT)?** Treat it as unknown; retry with the same idempotency key; the key table tells you whether the first attempt landed.
 
 **Q: Hash-chained audit vs WORM storage?** The chain detects tampering; WORM/append-only storage (S3 Object Lock, QLDB-style journals) prevents it. Use both for regulated data; anchor chain heads externally.
+
+**Q: Why lock a chain-head row instead of the last audit row?** The last row changes with every append, so writers would race to lock different rows; a fixed head row gives one queue, and it is released at commit or rollback together with the business write.
 
 **Q: What if the audit write fails?** It is MANDATORY-propagated into the business transaction, so the business write rolls back too: no unaudited money movement.
 

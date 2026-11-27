@@ -6,13 +6,13 @@ spring:
 
 fintech:
   region: local
-  limits:
-    per-transaction: 1000.00
-    daily-per-customer: 5000.00
+  limits:                        # money is quoted: unquoted 1000.00 is a YAML float and binds as 1000.0
+    per-transaction: "1000.00"
+    daily-per-customer: "5000.00"
     currency: USD
   fraud:
     enabled: true
-    review-threshold: 10000.00
+    review-threshold: "10000.00"
 
 logging:
   level:
@@ -26,8 +26,8 @@ spring:
 fintech:
   region: eu-west-1-dev
   limits:
-    per-transaction: 100.00
-    daily-per-customer: 500.00
+    per-transaction: "100.00"
+    daily-per-customer: "500.00"
 
 ---
 spring:
@@ -37,10 +37,10 @@ spring:
 fintech:
   region: eu-west-1
   limits:
-    per-transaction: 25000.00
-    daily-per-customer: 100000.00
+    per-transaction: "25000.00"
+    daily-per-customer: "100000.00"
   fraud:
-    review-threshold: 5000.00
+    review-threshold: "5000.00"
 logging:
   level:
     com.fintech: WARN

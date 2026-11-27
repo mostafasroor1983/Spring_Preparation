@@ -30,11 +30,12 @@ class LoadSheddingTest {
         assertThat(shedder.execute(LoadShedder.Priority.HIGH, () -> "payment")).isEqualTo("payment");
 
         // Fill the last slot: now even HIGH is shed, instantly, without queueing.
-        busy.add(pool.submit(() -> shedder.execute(LoadShedder.Priority.HIGH, () -> { await(release); return null; })));
-        Thread.sleep(100);
+        CountDownLatch lastSlotTaken = new CountDownLatch(1);
+        busy.add(pool.submit(() -> shedder.execute(LoadShedder.Priority.HIGH, () -> { lastSlotTaken.countDown(); await(release); return null; })));
+        assertThat(lastSlotTaken.await(5, TimeUnit.SECONDS)).isTrue();   // was Thread.sleep(100): flaky if the thread started late
         long start = System.nanoTime();
         assertThatThrownBy(() -> shedder.execute(LoadShedder.Priority.HIGH, () -> "payment")).isInstanceOf(LoadShedder.SheddedException.class);
-        assertThat((System.nanoTime() - start) / 1_000_000).isLessThan(100);
+        assertThat((System.nanoTime() - start) / 1_000_000).isLessThan(250);   // rejection is immediate; bound is generous for slow CI
 
         release.countDown();
         for (Future<?> f : busy) f.get(5, TimeUnit.SECONDS);

@@ -1,5 +1,6 @@
 package com.fintech.kafka;
 
+import org.apache.kafka.common.TopicPartition;
 import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
@@ -97,7 +98,10 @@ public class KafkaConfig {
         var factory = new ConcurrentKafkaListenerContainerFactory<String, PaymentEvent>();
         factory.setConsumerFactory(consumerFactory);
         factory.setConcurrency(Topics.PARTITIONS);      // one thread per partition: parallelism without losing per-key order
-        var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate);
+        // Name the DLT explicitly: the framework default changed between Spring Kafka versions ("<topic>.DLT" vs "<topic>-dlt"),
+        // and a silent rename means poison pills land in a topic nobody consumes or alerts on.
+        var recoverer = new DeadLetterPublishingRecoverer(kafkaTemplate,
+                (record, ex) -> new TopicPartition(Topics.PAYMENTS_DLT, record.partition()));
         var errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(100L, 2L));
         errorHandler.addNotRetryableExceptions(IllegalArgumentException.class); // poison pills skip retries
         factory.setCommonErrorHandler(errorHandler);

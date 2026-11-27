@@ -11,14 +11,14 @@ Four classic tasks, each with a timebox. Practise by deleting the implementation
 | LRU cache | 20 min | `LruCache` | O(1) design (map + doubly linked list), sentinels, edge cases, knowing `LinkedHashMap(accessOrder=true)`, thread-safety discussion |
 | Hit counter | 15 min | `HitCounter` | Sliding window with bounded memory (circular buckets), lazy reset, clock injection |
 | Streams | 25 min | `TransactionStreams` | `groupingBy` + downstream collectors, `partitioningBy`, `flatMap`, `toMap` merge function, BigDecimal reduction, sorting with tie-breaks |
-| Transfer | 30 min | `Bank` | Validation, BigDecimal scale, atomic debit+credit, lock ordering, idempotency (re-check under lock), journal, money conservation test |
+| Transfer | 30 min | `Bank` | Validation, BigDecimal scale, atomic debit+credit, lock ordering, idempotency (reserve the id before locking), journal, money conservation test |
 
 ## Talk track for the transfer task
 
 1. "Money is `BigDecimal` with scale 2; reject more decimals instead of rounding silently."
 2. "Validate first (amount, same account, existence) so we never take locks for bad input."
 3. "Lock both accounts in a global order (by id) to avoid A->B / B->A deadlock."
-4. "Check idempotency before and after acquiring locks: two threads with the same transfer id must not both pass."
+4. "Reserve the transfer id atomically (`putIfAbsent`) before taking any account lock: a re-check under the account locks misses the same id reused on a different account pair."
 5. "Write a journal entry per leg; the balance is derived, the journal is the audit trail."
 6. "Prove it: a concurrent test that the total money in the system never changes."
 7. "In a real service the same ideas map to: DB row locks in id order or optimistic `@Version`, an idempotency-key table, and a double-entry ledger (modules 06 and 07)."

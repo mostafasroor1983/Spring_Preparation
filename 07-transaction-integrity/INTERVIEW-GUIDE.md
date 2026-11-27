@@ -55,13 +55,16 @@ Transfer A→B 50 with 0.50 fee    DEBIT  liability:wallet:A  50.00
 ```
 execute(key, request, operation):
   hash = sha256(json(request))
-  1. RESERVE   INSERT idempotency_record(key, hash, IN_PROGRESS)        -- own tx (REQUIRES_NEW)
+  1. RESERVE   INSERT idempotency_record(key, hash, IN_PROGRESS, owner=T, reserved_at=now)  -- own tx (REQUIRES_NEW)
                duplicate key → load existing:
                    hash differs          → PayloadMismatchException  (HTTP 422)
-                   status IN_PROGRESS    → InProgressException       (HTTP 409, Retry-After)
+                   IN_PROGRESS, fresh    → InProgressException       (HTTP 409, Retry-After)
+                   IN_PROGRESS, stale    → compare-and-set take-over (owner=T), continue
                    status COMPLETED      → return stored response (no second effect)
-  2. EXECUTE   BEGIN; result = operation(); record.complete(json(result)); COMMIT   -- same tx = atomic
-  3. RELEASE   on exception: DELETE record (own tx), rethrow  → client may retry
+  2. EXECUTE   BEGIN; result = operation();
+               UPDATE record SET COMPLETED WHERE owner=T AND status=IN_PROGRESS  -- 0 rows ⇒ ReservationLost ⇒ rollback
+               COMMIT                                                            -- same tx = atomic
+  3. RELEASE   on exception: DELETE record WHERE owner=T AND status=IN_PROGRESS (own tx), rethrow
 ```
 
 | Test | Shows |
@@ -70,6 +73,10 @@ execute(key, request, operation):
 | `sameKeyDifferentPayloadIsRejected` | The hash check |
 | `concurrentDuplicatesProduceExactlyOneEffect` | **12 threads** with the same key: exactly one transfer |
 | `failureInjection_operationFailureReleasesTheKeySoRetryCanSucceed` | The release path |
+| `failureInjection_crashAfterReserveDoesNotBlockTheKeyForever` | A stale reservation is taken over, not 409 forever |
+| `freshInProgressReservationIsStillRejectedWith409` | A live reservation is still respected |
+| `failureInjection_slowAttemptThatLostItsReservationRollsBackItsEffect` | Fenced completion: the overtaken attempt's effect rolls back, money moves once |
+| `failureInjection_inDoubtCommitKeepsTheKeySoTheRetryReplaysInsteadOfRepeating` | Commit landed but the caller saw an error: the key survives, and the retry replays |
 
 **Two Spring/JPA traps hit while building this:**
 
@@ -85,7 +92,8 @@ hash_n = SHA-256(prev_hash | entityType | entityId | action | actor | payload | 
 
 - **Propagation `MANDATORY`.** Audit can only be written inside a business transaction, and it commits or rolls back with it. There is no unaudited movement and no audit row for a movement that never happened.
 - **`verifyChain()`** recomputes every link and returns the id of the first broken row (`auditChainVerifiesAndDetectsTampering` edits a payload with raw SQL).
-- **Hot spot.** Every writer reads the last hash, which serialises them. At scale, chain per entity or shard, or batch into Merkle trees and anchor the root externally (a public timestamping service, or a separate account).
+- **Concurrency (a bug found and fixed here).** Appending is a read-modify-write on the last hash. The first version read it without a lock, so concurrent postings linked to the same predecessor and `verifyChain()` flagged tampering that never happened. Now `record()` locks a single `audit_chain_head` row (`SELECT ... FOR UPDATE`) in the business transaction, and a unique constraint on `prev_hash` makes a fork impossible even for writers that bypass the service (`failureInjection_concurrentPostingsNeverForkTheChain`, `failureInjection_databaseRejectsAForkedRowWrittenBehindTheServicesBack`).
+- **Hot spot.** That lock serialises every writer. At scale, chain per entity or shard, or batch into Merkle trees and anchor the root externally (a public timestamping service, or a separate account).
 - **Tamper evidence vs prevention.** The chain *detects* tampering. WORM storage (S3 Object Lock), restricted grants and separation of duties *prevent* it.
 
 ### 2.4 Reconciliation (`ReconciliationService`)
@@ -153,7 +161,8 @@ EffectProcessor (non-transactional caller)
 1. **A single `balance` column with no ledger.** Balances cannot be explained, reconciled or audited.
 2. **Idempotency key without a request hash.** Wrong responses are served silently.
 3. **Idempotency record in a different transaction from the effect.** A crash between them gives a double effect, or a lost one.
-4. **Never releasing keys after failure.** Clients can never retry.
+4. **Never releasing keys after failure,** or reservations with no timeout. A crash after reserve leaves the client with 409 forever.
+   - **Releasing unconditionally.** If the commit landed but the caller saw an error, deleting the key lets the retry move money twice. Delete only rows still IN_PROGRESS for your owner token.
 5. **Never expiring keys.** The table grows forever. Use a TTL of about 24 h, and keep the key on the business row longer if needed.
 6. **Compensations that are not idempotent.** A retried refund refunds twice.
 7. **"Exactly-once delivery" claims.** Only effects can be exactly-once.

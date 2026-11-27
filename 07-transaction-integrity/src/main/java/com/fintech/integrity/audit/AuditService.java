@@ -1,5 +1,6 @@
 package com.fintech.integrity.audit;
 
+import jakarta.persistence.EntityManager;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,8 +18,9 @@ import java.util.Optional;
  * Audit rows join the business transaction (MANDATORY): if the business write rolls back, so does its audit row,
  * and vice versa. Tamper evidence comes from the hash chain, verified by {@link #verifyChain()}.
  *
- * <p>Note: hash-chaining serialises writers on the "last row" (a hot spot). Fine for an audit log with moderate
- * throughput; at scale, chain per entity or per shard, or anchor batches externally.</p>
+ * <p>Concurrency: appends are serialised on a single locked {@code audit_chain_head} row, and a unique constraint on
+ * {@code prev_hash} makes a fork impossible even for writers that bypass this service. That lock is a deliberate hot
+ * spot: fine for moderate throughput; at scale, chain per entity or per shard, or anchor batches externally.</p>
  */
 @Service
 public class AuditService {
@@ -26,19 +28,27 @@ public class AuditService {
     public static final String GENESIS = "0".repeat(64);
 
     private final AuditEventRepository repo;
+    private final EntityManager em;
     private final Clock clock;
 
-    public AuditService(AuditEventRepository repo, Clock clock) {
+    public AuditService(AuditEventRepository repo, EntityManager em, Clock clock) {
         this.repo = repo;
+        this.em = em;
         this.clock = clock;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
     public AuditEvent record(String entityType, String entityId, String action, String actor, String payload) {
-        String prev = repo.findTopByOrderByIdDesc().map(AuditEvent::getHash).orElse(GENESIS);
+        // Lock the chain head for the rest of this (business) transaction: concurrent writers queue here instead of
+        // both linking to the same previous hash. The lock is released at commit/rollback, so a rolled-back business
+        // write also rolls back its audit row and leaves the head unchanged.
+        String prev = (String) em.createNativeQuery("select last_hash from audit_chain_head where id = 1 for update")
+                .getSingleResult();
         Instant now = Instant.now(clock);
         String hash = hash(prev, entityType, entityId, action, actor, payload, now);
-        return repo.save(new AuditEvent(entityType, entityId, action, actor, payload, prev, hash, now));
+        AuditEvent saved = repo.save(new AuditEvent(entityType, entityId, action, actor, payload, prev, hash, now));
+        em.createNativeQuery("update audit_chain_head set last_hash = ?1 where id = 1").setParameter(1, hash).executeUpdate();
+        return saved;
     }
 
     @Transactional(readOnly = true)

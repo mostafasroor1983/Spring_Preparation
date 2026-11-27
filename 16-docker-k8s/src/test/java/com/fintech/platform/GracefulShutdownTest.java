@@ -26,7 +26,12 @@ class GracefulShutdownTest {
 
         CompletableFuture<Map<String, String>> inFlight = CompletableFuture.supplyAsync(() ->
                 client.get().uri("/api/payments/settle?workMs=1500").retrieve().body(Map.class));
-        Thread.sleep(300);                         // request is now being processed
+        PaymentController controller = ctx.getBean(PaymentController.class);
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
+        while (controller.inFlight() == 0) {        // was Thread.sleep(300): flaky if the request arrived late
+            assertThat(System.nanoTime()).as("request never reached the controller").isLessThan(deadline);
+            Thread.onSpinWait();
+        }
         long start = System.nanoTime();
         ctx.close();                               // what SIGTERM triggers
         long shutdownMs = (System.nanoTime() - start) / 1_000_000;

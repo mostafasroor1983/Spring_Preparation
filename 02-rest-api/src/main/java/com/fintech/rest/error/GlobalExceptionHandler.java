@@ -1,6 +1,9 @@
 package com.fintech.rest.error;
 
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
+import jakarta.validation.Path;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -11,9 +14,11 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.context.request.ServletWebRequest;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
@@ -52,9 +57,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         for (FieldError fe : ex.getBindingResult().getFieldErrors()) {
             errors.merge(fe.getField(), fe.getDefaultMessage(), (a, b) -> a + "; " + b);
         }
-        ProblemDetail pd = base(HttpStatus.BAD_REQUEST, "validation-error", "Request validation failed", path(request));
-        pd.setProperty("errors", errors);
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(pd);
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(validationProblem(errors, path(request)));
     }
 
     @Override
@@ -63,6 +66,40 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ProblemDetail pd = base(HttpStatus.BAD_REQUEST, "malformed-request",
                 "Request body is malformed or has wrong types", path(request));
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(pd);
+    }
+
+    /**
+     * Constraints on {@code @RequestHeader}/{@code @PathVariable}/{@code @RequestParam} are checked by method
+     * validation, not by body binding. With {@code @Validated} on the controller the AOP proxy throws
+     * {@link ConstraintViolationException}; without it Spring 6.1+ throws {@link HandlerMethodValidationException}.
+     * Both are client errors and must map to the same 400 as body validation, never to the 500 catch-all.
+     */
+    @ExceptionHandler(ConstraintViolationException.class)
+    ProblemDetail onConstraintViolation(ConstraintViolationException ex, HttpServletRequest req) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (ConstraintViolation<?> v : ex.getConstraintViolations()) {
+            String field = null;
+            for (Path.Node node : v.getPropertyPath()) field = node.getName();   // "create.idempotencyKey" -> "idempotencyKey"
+            errors.merge(field, v.getMessage(), (a, b) -> a + "; " + b);
+        }
+        return validationProblem(errors, req.getRequestURI());
+    }
+
+    @Override
+    protected ResponseEntity<Object> handleHandlerMethodValidationException(HandlerMethodValidationException ex, HttpHeaders headers,
+                                                                            HttpStatusCode status, WebRequest request) {
+        Map<String, String> errors = new LinkedHashMap<>();
+        for (ParameterValidationResult r : ex.getAllValidationResults()) {
+            String field = r.getMethodParameter().getParameterName();
+            r.getResolvableErrors().forEach(e -> errors.merge(field, e.getDefaultMessage(), (a, b) -> a + "; " + b));
+        }
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(validationProblem(errors, path(request)));
+    }
+
+    private ProblemDetail validationProblem(Map<String, String> errors, String instance) {
+        ProblemDetail pd = base(HttpStatus.BAD_REQUEST, "validation-error", "Request validation failed", instance);
+        pd.setProperty("errors", errors);
+        return pd;
     }
 
     @ExceptionHandler(PaymentNotFoundException.class)

@@ -2,7 +2,7 @@ name: ci
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]   # the repository's default branch is master; keep both so a rename does not silently stop CI
   pull_request:
 
 permissions:
@@ -26,8 +26,8 @@ jobs:
       matrix:
         java: ['17', '21']             # 17 = pinned target; 21 also runs the virtual-thread test in module 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with:
           distribution: temurin
           java-version: ${{ matrix.java }}
@@ -36,13 +36,13 @@ jobs:
         run: $MVN test
       - name: Coverage report
         if: always() && matrix.java == '17'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: jacoco-reports
           path: '**/target/site/jacoco/'
       - name: Test reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: surefire-reports-${{ matrix.java }}
           path: '**/target/surefire-reports/'
@@ -53,8 +53,8 @@ jobs:
     timeout-minutes: 30
     needs: build-and-test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: { distribution: temurin, java-version: '17', cache: maven }
       - run: $MVN test -Ptestcontainers -pl 06-db-deep-dive,09-kafka,11-coordination,17-testing -am
 
@@ -63,8 +63,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-and-test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: { distribution: temurin, java-version: '17', cache: maven }
       - run: $MVN test -Pgateway -pl 13-microservice-patterns -am
 
@@ -72,14 +72,14 @@ jobs:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
         with:
           fail-on-severity: high
 
   image:
     name: build, scan and push image
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
     needs: [integration-docker, gateway]
     runs-on: ubuntu-latest
     permissions:
@@ -87,12 +87,12 @@ jobs:
       packages: write
       id-token: write                # OIDC to the registry/cloud: no long-lived secrets in the repo
     steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       - name: Build
         run: docker build -f 16-docker-k8s/docker/Dockerfile -t ghcr.io/${{ github.repository }}/payments-api:${{ github.sha }} .
       - name: Scan (fail on HIGH/CRITICAL)
-        uses: aquasecurity/trivy-action@0.20.0
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: ghcr.io/${{ github.repository }}/payments-api:${{ github.sha }}
           severity: HIGH,CRITICAL

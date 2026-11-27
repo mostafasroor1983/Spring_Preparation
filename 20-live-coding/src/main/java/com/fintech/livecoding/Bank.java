@@ -2,6 +2,7 @@ package com.fintech.livecoding;
 
 import java.math.BigDecimal;
 import java.util.*;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
@@ -22,7 +23,8 @@ public class Bank {
     }
 
     private final Map<String, Account> accounts = new ConcurrentHashMap<>();
-    private final Map<String, Receipt> processed = new ConcurrentHashMap<>();
+    /** transferId -> its single outcome. The first caller reserves the id; every other caller waits for that outcome. */
+    private final Map<String, CompletableFuture<Receipt>> processed = new ConcurrentHashMap<>();
     private final List<Entry> journal = Collections.synchronizedList(new ArrayList<>());
 
     public void open(String id, BigDecimal initial) {
@@ -30,13 +32,30 @@ public class Bank {
         if (accounts.putIfAbsent(id, new Account(id, initial.setScale(2))) != null) throw new IllegalArgumentException("exists: " + id);
     }
 
+    /**
+     * Idempotency is reserved per transfer id BEFORE taking account locks. A re-check under the account locks is not
+     * enough: the same id reused on A->B and C->D takes disjoint locks, so both callers would pass it.
+     */
     public Receipt transfer(String transferId, String fromId, String toId, BigDecimal amount) {
-        Receipt previous = processed.get(transferId);
-        if (previous != null) return previous;                                  // idempotent replay
-        if (amount == null || amount.signum() <= 0 || amount.scale() > 2) return remember(transferId, "INVALID_AMOUNT");
-        if (fromId.equals(toId)) return remember(transferId, "SAME_ACCOUNT");
+        CompletableFuture<Receipt> mine = new CompletableFuture<>();
+        CompletableFuture<Receipt> existing = processed.putIfAbsent(transferId, mine);
+        if (existing != null) return existing.join();                           // replay, or wait for the in-flight one
+        try {
+            Receipt r = execute(transferId, fromId, toId, amount);
+            mine.complete(r);
+            return r;
+        } catch (RuntimeException e) {                                          // unexpected failure: free the id for a retry
+            processed.remove(transferId, mine);
+            mine.completeExceptionally(e);
+            throw e;
+        }
+    }
+
+    private Receipt execute(String transferId, String fromId, String toId, BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0 || amount.scale() > 2) return rejected(transferId, "INVALID_AMOUNT");
+        if (fromId.equals(toId)) return rejected(transferId, "SAME_ACCOUNT");
         Account from = accounts.get(fromId), to = accounts.get(toId);
-        if (from == null || to == null) return remember(transferId, "UNKNOWN_ACCOUNT");
+        if (from == null || to == null) return rejected(transferId, "UNKNOWN_ACCOUNT");
 
         Account first = from.id.compareTo(to.id) < 0 ? from : to;              // global order => no deadlock
         Account second = first == from ? to : from;
@@ -44,16 +63,12 @@ public class Bank {
         try {
             second.lock.lock();
             try {
-                Receipt raced = processed.get(transferId);                      // re-check under the lock
-                if (raced != null) return raced;
-                if (from.balance.compareTo(amount) < 0) return remember(transferId, "INSUFFICIENT_FUNDS");
+                if (from.balance.compareTo(amount) < 0) return rejected(transferId, "INSUFFICIENT_FUNDS");
                 from.balance = from.balance.subtract(amount);
                 to.balance = to.balance.add(amount);
                 journal.add(new Entry(transferId, from.id, amount.negate(), from.balance));
                 journal.add(new Entry(transferId, to.id, amount, to.balance));
-                Receipt ok = new Receipt(transferId, Status.COMPLETED, null);
-                processed.put(transferId, ok);
-                return ok;
+                return new Receipt(transferId, Status.COMPLETED, null);
             } finally {
                 second.lock.unlock();
             }
@@ -62,10 +77,8 @@ public class Bank {
         }
     }
 
-    private Receipt remember(String transferId, String reason) {
-        Receipt r = new Receipt(transferId, Status.REJECTED, reason);
-        Receipt prior = processed.putIfAbsent(transferId, r);
-        return prior != null ? prior : r;
+    private static Receipt rejected(String transferId, String reason) {
+        return new Receipt(transferId, Status.REJECTED, reason);
     }
 
     public BigDecimal balance(String id) {

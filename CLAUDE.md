@@ -36,7 +36,7 @@ Build with **JDK 17** (`export JAVA_HOME=$(/usr/libexec/java_home -v 17)`). JDK 
 | 14 | `14-observability` | `com.fintech.observability` | Micrometer Observation, OTel tracing, correlation ids, Prometheus, burn-rate SLO alerts |
 | 15 | `15-concurrency` | `com.fintech.concurrency` | CompletableFuture, virtual threads (reflective), thread-safety, deadlock-safe transfer |
 | 16 | `16-docker-k8s` | `com.fintech.platform` | probes, graceful shutdown, Dockerfile, K8s manifests, HPA maths, manifest lint tests |
-| 17 | `17-testing` | `com.fintech.testing` | unit, slices, `@RestClientTest`, `@SpyBean` faults, Testcontainers `@ServiceConnection` |
+| 17 | `17-testing` | `com.fintech.testing` | unit, slices, `@RestClientTest`, `@SpyBean` faults, Testcontainers (`@DynamicPropertySource`) |
 | 18 | `18-cicd` | `com.fintech.cicd` | `.github/workflows/ci.yml`, JaCoCo gate, SemVer, canary gate |
 | 19 | `19-fintech-problems` | `com.fintech.problems.pNN` | 20 problems, code + test + README each (`problems/NN-*/README.md`) |
 | 20 | `20-live-coding` | `com.fintech.livecoding` | LRU, hit counter, streams, bank transfer |
@@ -83,3 +83,8 @@ Deviations from the original brief (forced by the Spring 6.2.7 pin):
 - Without the Boot parent, `spring-boot-maven-plugin` has no `repackage` execution. It is bound in the parent's `pluginManagement`, otherwise jars have no Main-Class (16).
 - Fencing tokens must never go backwards: leader `resign()` expires the lease row instead of deleting it (11).
 - Docker image: `docker build -f 16-docker-k8s/docker/Dockerfile .` from the repo root (`.dockerignore` excludes `target/`).
+- Header/path-variable constraints raise `ConstraintViolationException` (or `HandlerMethodValidationException`), not `MethodArgumentNotValidException`: handle them or they become 500s (02).
+- Hash-chain appends are a read-modify-write: lock the `audit_chain_head` row and keep `prev_hash` unique, or concurrent postings fork the chain (07).
+- Idempotency reservations carry an owner token: stale ones are taken over, completion is fenced, release deletes only own IN_PROGRESS rows, so in-doubt commits replay instead of repeating (07).
+- Live-coding `Bank`: reserve the transfer id before taking account locks; a re-check under the locks misses the same id on a different account pair (20).
+- Name the Kafka DLT explicitly in `DeadLetterPublishingRecoverer`: newer Spring Kafka defaults to `<topic>-dlt` instead of `<topic>.DLT` (09).
