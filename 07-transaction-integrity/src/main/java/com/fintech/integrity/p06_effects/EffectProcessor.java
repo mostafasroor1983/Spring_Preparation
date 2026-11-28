@@ -1,6 +1,5 @@
 package com.fintech.integrity.p06_effects;
 
-import com.fintech.integrity.p01_support.DuplicateKeys;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -10,9 +9,10 @@ import java.math.BigDecimal;
  * SAME transaction as the effect; the primary key makes a second delivery fail before it can duplicate the effect.
  * Works regardless of broker (Kafka, SQS, Rabbit) and survives consumer crashes between effect and ack.
  *
- * <p>This facade is deliberately NOT transactional: the duplicate-key exception must escape the transactional
- * method so that transaction rolls back, and only then is it translated into {@code false}. Catching it inside the
- * transaction would leave a rollback-only transaction that fails at commit with UnexpectedRollbackException.</p>
+ * <p>Duplicates are detected with {@code INSERT ... ON CONFLICT DO NOTHING} inside the transaction (see
+ * {@link EffectApplier}), not by catching a constraint violation. The older pattern, catching the duplicate-key
+ * exception, only works OUTSIDE the transactional method (inside it the transaction is already rollback-only and fails
+ * at commit with UnexpectedRollbackException), costs a rollback and logs an ERROR for every redelivery.</p>
  */
 @Service
 public class EffectProcessor {
@@ -32,12 +32,6 @@ public class EffectProcessor {
         if (processed.existsById(msg.messageId())) {
             return false;                       // cheap pre-check; not sufficient alone under concurrency
         }
-        try {
-            applier.applyOnce(msg);
-            return true;
-        } catch (RuntimeException e) {
-            if (!DuplicateKeys.isDuplicateKey(e)) throw e;
-            return false;                       // lost the race: the other delivery's transaction won
-        }
+        return applier.applyOnce(msg);          // false = a (possibly concurrent) redelivery lost the claim
     }
 }

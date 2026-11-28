@@ -56,7 +56,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
         with: { distribution: temurin, java-version: '17', cache: maven }
-      - run: $MVN test -Ptestcontainers -pl 06-db-deep-dive,09-kafka,11-coordination,17-testing -am
+      - run: $MVN test -Ptestcontainers -pl 06-db-deep-dive,07-transaction-integrity,09-kafka,11-coordination,17-testing -am
 
   gateway:
     name: Spring Cloud Gateway profile
@@ -68,13 +68,17 @@ jobs:
         with: { distribution: temurin, java-version: '17', cache: maven }
       - run: $MVN test -Pgateway -pl 13-microservice-patterns -am
 
-  study-order:
-    # Package numbering is a topological order of the dependency graph. PackageDagTest (in build-and-test) checks code
-    # edges; this also checks concept prerequisites, stages and checkpoints, and that generated docs are not stale.
+  generated-docs:
+    # Generated files must match their generators. Study order: package numbering is a topological order of the
+    # dependency graph (PackageDagTest in build-and-test checks code edges; this also checks concept prerequisites,
+    # stages, checkpoints and staleness). System design: README, designs and SVGs are regenerated and must not change.
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - run: python3 tools/study-order/generate.py --check
+      - run: |
+          python3 21-system-design/generate_designs.py 21-system-design
+          git diff --exit-code -- 21-system-design
 
   dependency-review:
     if: github.event_name == 'pull_request'
@@ -88,7 +92,7 @@ jobs:
   image:
     name: build, scan and push image
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
-    needs: [integration-docker, gateway, study-order]
+    needs: [integration-docker, gateway, generated-docs]
     runs-on: ubuntu-latest
     permissions:
       contents: read

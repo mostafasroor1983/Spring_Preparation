@@ -135,6 +135,7 @@ on request: tokens = min(C, tokens + (now - last) * r); last = now
 
 ## 4. Pitfalls
 
+0. **Rate-limiter edge cases (fixed here).** A clock stepping backwards produced a negative refill, which drained tokens and locked keys out. Elapsed time is now clamped at 0, in both the Java and the Redis Lua versions. Buckets for every key ever seen also grew without bound. `evictFullBuckets()` drops buckets that have refilled to capacity: a full bucket behaves exactly like an absent one, so eviction never changes a decision.
 1. **Believing a Redis lock guarantees exclusivity.** GC pauses, failover with async replication, and clock jumps all break it.
 2. **Releasing without an owner check.** You delete someone else's lock.
 3. **`SETNX` then `EXPIRE` as two commands.** A crash leaves a lock that never expires.

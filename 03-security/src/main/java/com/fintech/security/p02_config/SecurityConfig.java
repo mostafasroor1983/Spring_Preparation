@@ -1,5 +1,6 @@
 package com.fintech.security.p02_config;
 
+import jakarta.servlet.DispatcherType;
 import com.fintech.security.p01_jwt.JwtAuthenticationFilter;
 import com.fintech.security.p01_jwt.JwtService;
 import org.springframework.context.annotation.Bean;
@@ -73,6 +74,10 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf.disable())
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
+                        // Spring Security 6 authorises every dispatcher type. The ERROR dispatch to /error only renders a
+                        // status that was already decided (404, 400, or the 401/403 written by the entry point); if it
+                        // required authentication, every error on a public endpoint would reach the client as 401.
+                        .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers("/api/public/**", "/actuator/health/**").permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .requestMatchers("/api/payments/**").hasAnyRole("TELLER", "ADMIN")

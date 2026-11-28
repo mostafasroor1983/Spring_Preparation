@@ -62,4 +62,19 @@
       </dependencies>
     </profile>
   </profiles>
+  <build>
+    <plugins>
+      <!-- Two deployables in one module. PropertiesLauncher (ZIP layout) lets the same jar start either service:
+             java -jar 13-microservice-patterns-1.0.0.jar                                   (payments, the default)
+             java -Dloader.main=com.fintech.microservices.p01_ledger.LedgerServiceApplication -jar ...   (ledger) -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
+        <configuration>
+          <mainClass>com.fintech.microservices.p02_payments.PaymentsApplication</mainClass>
+          <layout>ZIP</layout>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
 </project>

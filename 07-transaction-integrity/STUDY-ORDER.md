@@ -40,9 +40,9 @@ flowchart LR
 
 | # | Package | Title | Introduces | Builds on (code) | Builds on (concept) | Used by | Tests |
 |---|---|---|---|---|---|---|---|
-| 01 | `p01_support` | Shared persistence support | duplicate-key detection across Spring and Hibernate exception types | n/a | n/a | `05`, `06` | n/a |
-| 02 | `p02_audit` | Hash-chained audit trail | SHA-256 chain, MANDATORY propagation, chain-head lock, unique prev_hash | n/a | n/a | `03` | `AuditTrailAndReconciliationTest`, `DoubleEntryLedgerTest` |
-| 03 | `p03_ledger` | Double-entry ledger | journals that balance, normal sides, ordered pessimistic locking, immutable postings | `02` | n/a | `04`, `05`, `06`, `07` | `AuditTrailAndReconciliationTest`, `DoubleEntryLedgerTest`, `ExactlyOnceEffectsTest`, `IdempotencyTest` |
+| 01 | `p01_support` | Shared persistence support | duplicate-key detection across Spring and Hibernate exception types | n/a | n/a | `05`, `06` | `KeyClaimsTest`, `PostgresKeyClaimsTest` |
+| 02 | `p02_audit` | Hash-chained audit trail | SHA-256 chain, MANDATORY propagation, chain-head lock, unique prev_hash | n/a | n/a | `03` | `AuditChainBatchingTest`, `AuditTrailAndReconciliationTest`, `DoubleEntryLedgerTest` |
+| 03 | `p03_ledger` | Double-entry ledger | journals that balance, normal sides, ordered pessimistic locking, immutable postings | `02` | n/a | `04`, `05`, `06`, `07` | `AuditChainBatchingTest`, `AuditTrailAndReconciliationTest`, `DoubleEntryLedgerTest`, `ExactlyOnceEffectsTest`, `IdempotencyTest` |
 | 04 | `p04_reconciliation` | Reconciliation | journal balance, account vs postings, trial balance | n/a | `03` (checks the invariants the ledger promises) | n/a | `AuditTrailAndReconciliationTest` |
 | 05 | `p05_idempotency` | Idempotency keys | reserve/execute/complete, request hash, owner-token fencing, stale takeover, in-doubt safety | `01`, `03` | n/a | `06`, `07` | `IdempotencyTest` |
 | 06 | `p06_effects` | Exactly-once effects | processed-message table in the same transaction as the effect | `01`, `03` | `05` (the same 'record it with the effect' idea, applied to messages) | n/a | `ExactlyOnceEffectsTest` |

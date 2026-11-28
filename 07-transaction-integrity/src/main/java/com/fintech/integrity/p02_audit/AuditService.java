@@ -1,6 +1,8 @@
 package com.fintech.integrity.p02_audit;
 
 import jakarta.persistence.EntityManager;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,11 +32,15 @@ public class AuditService {
     private final AuditEventRepository repo;
     private final EntityManager em;
     private final Clock clock;
+    private final int verifyBatchSize;
 
-    public AuditService(AuditEventRepository repo, EntityManager em, Clock clock) {
+    public AuditService(AuditEventRepository repo, EntityManager em, Clock clock,
+                        @Value("${fintech.audit.verify-batch-size:500}") int verifyBatchSize) {
+        if (verifyBatchSize < 1) throw new IllegalArgumentException("fintech.audit.verify-batch-size must be >= 1");
         this.repo = repo;
         this.em = em;
         this.clock = clock;
+        this.verifyBatchSize = verifyBatchSize;
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
@@ -53,15 +59,23 @@ public class AuditService {
 
     @Transactional(readOnly = true)
     public Optional<Long> verifyChain() {
+        // Keyset pagination + clear(): memory stays O(batch) however long the chain is. Loading the whole table (the
+        // previous findAll) keeps every event managed in one persistence context and runs out of heap on a real log.
         String prev = GENESIS;
-        for (AuditEvent e : repo.findAllByOrderByIdAsc()) {
-            String expected = hash(prev, e.getEntityType(), e.getEntityId(), e.getAction(), e.getActor(), e.getPayload(), e.getCreatedAt());
-            if (!e.getPrevHash().equals(prev) || !e.getHash().equals(expected)) {
-                return Optional.of(e.getId()); // first broken link
+        long afterId = 0;
+        while (true) {
+            List<AuditEvent> page = repo.findPageAfter(afterId, Limit.of(verifyBatchSize));
+            if (page.isEmpty()) return Optional.empty();
+            for (AuditEvent e : page) {
+                String expected = hash(prev, e.getEntityType(), e.getEntityId(), e.getAction(), e.getActor(), e.getPayload(), e.getCreatedAt());
+                if (!e.getPrevHash().equals(prev) || !e.getHash().equals(expected)) {
+                    return Optional.of(e.getId()); // first broken link
+                }
+                prev = e.getHash();
+                afterId = e.getId();
             }
-            prev = e.getHash();
+            em.clear();
         }
-        return Optional.empty();
     }
 
     @Transactional(readOnly = true)

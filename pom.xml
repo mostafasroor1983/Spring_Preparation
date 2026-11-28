@@ -289,7 +289,8 @@
     <pluginManagement>
       <plugins>
         <!-- Without spring-boot-starter-parent nothing binds `repackage`: `mvn package` would produce a plain jar
-             with no Main-Class ("no main manifest attribute"). Any module declaring the plugin inherits this. -->
+             with no Main-Class ("no main manifest attribute"). pluginManagement only CONFIGURES the plugin; the
+             <plugins> section below is what applies it to every module. -->
         <plugin>
           <groupId>org.springframework.boot</groupId>
           <artifactId>spring-boot-maven-plugin</artifactId>
@@ -345,6 +346,11 @@
             <goals><goal>report</goal></goals>
           </execution>
         </executions>
+      </plugin>
+      <!-- Every module jar is an executable Boot jar (java -jar). The repackage goal skips this pom-packaged parent. -->
+      <plugin>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-maven-plugin</artifactId>
       </plugin>
     </plugins>
   </build>

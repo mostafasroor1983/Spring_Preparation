@@ -63,4 +63,41 @@ class HashingAndRateLimitTest {
         clock.advance(Duration.ofSeconds(60));
         assertThat(limiter.availableTokens("client-1")).isEqualTo(10.0); // never above capacity
     }
+
+    @Test
+    void failureInjection_clockSteppingBackwardsNeverDrainsTheBucket() {
+        // Regression: a negative elapsed time (NTP step back) produced a negative refill, pushing tokens below zero and
+        // locking the key out until wall-clock time caught up again.
+        MutableClock clock = new MutableClock();
+        var limiter = new TokenBucketRateLimiter(10, 5, clock);
+        assertThat(limiter.tryAcquire("client")).isTrue();                 // 9 left
+        clock.advance(Duration.ofSeconds(-30));                             // clock steps back 30 s
+        assertThat(limiter.availableTokens("client")).isEqualTo(9.0);
+        assertThat(limiter.tryAcquire("client")).isTrue();
+        assertThat(limiter.availableTokens("client")).isEqualTo(8.0);
+    }
+
+    @Test
+    void idleFullBucketsAreEvictedSoMemoryIsBoundedByActiveKeys() {
+        MutableClock clock = new MutableClock();
+        var limiter = new TokenBucketRateLimiter(10, 5, clock);             // empty -> full takes 2 s
+        for (int i = 0; i < 1_000; i++) limiter.tryAcquire("api-key-" + i);
+        for (int i = 0; i < 10; i++) limiter.tryAcquire("busy");            // drained
+        assertThat(limiter.trackedKeys()).isEqualTo(1_001);
+
+        clock.advance(Duration.ofMillis(300));                              // one-shot keys are full again; "busy" is not
+        assertThat(limiter.evictFullBuckets()).isEqualTo(1_000);
+        assertThat(limiter.trackedKeys()).isEqualTo(1);
+        assertThat(limiter.availableTokens("api-key-7")).isEqualTo(10.0);   // evicted == full: behaviour unchanged
+        assertThat(limiter.tryAcquire("busy")).isTrue();                    // 1.5 tokens refilled
+        assertThat(limiter.tryAcquire("busy")).isFalse();
+    }
+
+    @Test
+    void rejectsNonsenseConfiguration() {
+        MutableClock clock = new MutableClock();
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new TokenBucketRateLimiter(0, 5, clock)).isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new TokenBucketRateLimiter(10, 0, clock)).isInstanceOf(IllegalArgumentException.class);
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new TokenBucketRateLimiter(10, Double.NaN, clock)).isInstanceOf(IllegalArgumentException.class);
+    }
 }

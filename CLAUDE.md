@@ -8,7 +8,7 @@ Maven multi-module repo `com.fintech.interview:spring-boot-interview-prep:1.0.0`
 |---|---|
 | Everything, no Docker | `mvn test` |
 | One module | `mvn -q test -pl 06-db-deep-dive` |
-| Docker-backed tests (06, 09, 11, 17) | `mvn test -Ptestcontainers -pl 06-db-deep-dive,09-kafka,11-coordination,17-testing` (Docker Desktop must be running) |
+| Docker-backed tests (06, 07, 09, 11, 17) | `mvn test -Ptestcontainers -pl 06-db-deep-dive,07-transaction-integrity,09-kafka,11-coordination,17-testing` (Docker Desktop must be running) |
 | Spring Cloud Gateway test (13) | `mvn test -Pgateway -pl 13-microservice-patterns` |
 | One test | `mvn -q test -pl 07-transaction-integrity -Dtest=IdempotencyTest` |
 | Coverage report | `mvn test` then open `<module>/target/site/jacoco/index.html` |
@@ -53,7 +53,7 @@ Packages below each module root are named `pNN_topic` (nested: `p02_payments.p05
 - Need a shared type in an early package? Put it in the earliest numbered package that needs it (e.g. 07 `p01_support`), never in the root.
 - New package or moved class: add it to `tools/study-order/curriculum.py` (title, concept prerequisites, stage, checkpoint), then run the generator. It refuses to write while a rule is broken.
 - `package-info.java` and `STUDY-ORDER.md`/`STUDY-ROADMAP.md` are generated: do not edit by hand.
-- Enforced by `18-cicd` `PackageDagTest` (every `mvn test`) and the `study-order` CI job.
+- Enforced by `18-cicd` `PackageDagTest` (every `mvn test`) and the `generated-docs` CI job.
 - Test-only packages outside the module root (`com.fintech.fixtures`, `com.fintech.eurekatest`, `configtest`, `gatewaytest`) stay unnumbered: they must stay outside component scanning.
 
 ## Pinned versions (root `pom.xml`)
@@ -74,7 +74,7 @@ Deviations from the original brief (forced by the Spring 6.2.7 pin):
 - Constructor injection only, DTOs at the edges, no entities over HTTP.
 - Atomic debit+credit, idempotent mutating operations, audit trail for money movement.
 - No secrets in the repo: keys come from env vars; test keys/certs are test-only or generated at test time.
-- Tests needing Docker are `@Tag("docker")`; gateway tests `@Tag("gateway")`. Both are excluded by default via surefire `excludedGroups` (profiles swap in a non-matching tag).
+- Tests needing Docker are `@Tag("docker")`; gateway tests `@Tag("gateway")`. Module 07 runs every scenario on PostgreSQL too (`Postgres*Test` subclasses sharing one container via `PostgresSupport`). Both are excluded by default via surefire `excludedGroups` (profiles swap in a non-matching tag).
 
 ## Gotchas discovered while building (each is documented in the module README)
 
@@ -92,7 +92,7 @@ Deviations from the original brief (forced by the Spring 6.2.7 pin):
 - `ExecutorService` is not `AutoCloseable` on Java 17 (15).
 - `MockRestServiceServer` sees relative URIs when `rootUri` is used (17).
 - Python vs Java rounding of `229.95`: use exact decimals (21).
-- Without the Boot parent, `spring-boot-maven-plugin` has no `repackage` execution. It is bound in the parent's `pluginManagement`, otherwise jars have no Main-Class (16).
+- Without the Boot parent, `spring-boot-maven-plugin` has no `repackage` execution. `pluginManagement` only configures it; the parent also declares it in `<build><plugins>`, so every module jar is executable. Module 13 (two services) uses `layout=ZIP` + `-Dloader.main=...` to pick one.
 - Fencing tokens must never go backwards: leader `resign()` expires the lease row instead of deleting it (11).
 - Docker image: `docker build -f 16-docker-k8s/docker/Dockerfile .` from the repo root (`.dockerignore` excludes `target/`).
 - Header/path-variable constraints raise `ConstraintViolationException` (or `HandlerMethodValidationException`), not `MethodArgumentNotValidException`: handle them or they become 500s (02).
@@ -101,3 +101,11 @@ Deviations from the original brief (forced by the Spring 6.2.7 pin):
 - Live-coding `Bank`: reserve the transfer id before taking account locks; a re-check under the locks misses the same id on a different account pair (20).
 - Name the Kafka DLT explicitly in `DeadLetterPublishingRecoverer`: newer Spring Kafka defaults to `<topic>-dlt` instead of `<topic>.DLT` (09).
 - Renumbering packages: nested-type references inside JPQL strings (`com.fintech.testing.p01_domain.Payment$Status`) are not seen by the compiler; grep for `$` FQNs after moving entities (17).
+- Spring Security 6 authorises the ERROR dispatch: permit `DispatcherType.ERROR`, or every error on a public endpoint (404, malformed JSON) reaches clients as 401. MockMvc never performs the error dispatch: test it on a real port (03 `ErrorDispatchTest`).
+- Expected duplicates (idempotency keys, message ids) are a return value, not an exception: 07 `KeyClaims` uses `ON CONFLICT DO NOTHING` on PostgreSQL (H2 2.2 lacks it, so JDBC + 23505 there). Exception-driven duplicates cost a rollback and an ERROR log per retry.
+- Only SQLSTATE 23505 is a duplicate. NOT NULL/FK/CHECK (23502/23503/23514) are real errors; treating them as duplicates silently drops messages (07 `DuplicateKeys`).
+- Never load an unbounded table into one persistence context: 07 `verifyChain` pages by keyset and clears the context.
+- Rate limiter: clamp negative elapsed time (clock steps back) and evict full buckets (11).
+- Embedded Eureka server in tests: set `eureka.instance.hostname=localhost` or it replicates to a phantom `localhost:8761` peer (13).
+- Spring Kafka logs every blocking retry ("Seek to current") at ERROR by default; `DefaultErrorHandler.setLogLevel(WARN)` (09).
+- `21-system-design/README.md` is generated: edit `generate_designs.py`, never the README (CI fails on drift).

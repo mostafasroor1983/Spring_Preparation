@@ -18,6 +18,7 @@ import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
 import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
+import org.springframework.kafka.KafkaException;
 import org.springframework.kafka.listener.DefaultErrorHandler;
 import org.springframework.kafka.support.serializer.JsonDeserializer;
 import org.springframework.kafka.support.serializer.JsonSerializer;
@@ -108,6 +109,10 @@ public class KafkaConfig {
                 (record, ex) -> new TopicPartition(Topics.PAYMENTS_DLT, record.partition()));
         var errorHandler = new DefaultErrorHandler(recoverer, new FixedBackOff(100L, 2L));
         errorHandler.addNotRetryableExceptions(IllegalArgumentException.class); // poison pills skip retries
+        // Each blocking retry is signalled by a "Seek to current" exception that the container logs at ERROR by default.
+        // A transient failure that is about to be retried is not an incident: log it at WARN. Exhausted retries are
+        // still visible, because the record lands on the DLT (alert on DLT growth, not on retry noise).
+        errorHandler.setLogLevel(KafkaException.Level.WARN);
         factory.setCommonErrorHandler(errorHandler);
         return factory;
     }

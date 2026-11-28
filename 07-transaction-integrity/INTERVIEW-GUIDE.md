@@ -158,6 +158,9 @@ EffectProcessor (non-transactional caller)
 
 ## 4. Pitfalls
 
+0. **Duplicates as exceptions (fixed here).** The idempotency reservation and the processed-message claim used to detect duplicates by catching the constraint violation. That is correct, but it costs a rollback and Hibernate logs **ERROR** for every legitimate client retry or redelivery. `p01_support/KeyClaims` returns a boolean instead: `INSERT ... ON CONFLICT DO NOTHING` on PostgreSQL (a concurrent uncommitted duplicate waits, then inserts nothing), and JDBC + SQLSTATE 23505 on H2, which has no ON CONFLICT.
+   - **Over-broad duplicate detection (fixed here).** `DuplicateKeys` treated every SQLSTATE 23xxx as "duplicate". A NOT NULL, FK or CHECK failure on a claim would then report "already processed" and silently drop the message. Only 23505 means duplicate (`KeyClaimsTest`).
+   - **Unbounded verification (fixed here).** `verifyChain` loaded the whole audit table into one persistence context. It now pages by keyset and clears the context, so memory is O(batch) (`AuditChainBatchingTest` forces a page size of 3).
 1. **A single `balance` column with no ledger.** Balances cannot be explained, reconciled or audited.
 2. **Idempotency key without a request hash.** Wrong responses are served silently.
 3. **Idempotency record in a different transaction from the effect.** A crash between them gives a double effect, or a lost one.

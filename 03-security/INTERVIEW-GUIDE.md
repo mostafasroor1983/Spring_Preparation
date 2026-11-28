@@ -136,6 +136,7 @@ public Balance balanceOf(String owner) { ... }
 
 ## 4. Pitfalls
 
+0. **Securing the ERROR dispatch (a bug found and fixed here).** Spring Security 6 authorises every dispatcher type. When the catch-all chain required authentication for the forward to `/error`, a 404 or a malformed login body reached clients as **401**. The fix is `.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()`: the error page only renders a status that was already decided. MockMvc never performs that dispatch, so `ErrorDispatchTest` uses a real port.
 1. **`alg: none` or algorithm confusion.** An attacker signs with HS256 using your RSA *public* key as the HMAC secret. Always pin the expected algorithm and key type.
 2. **No `exp`, or 24 h access tokens.** Use 5–15 minutes, with refresh tokens that rotate and are detected on reuse.
 3. **Tokens in `localStorage`.** XSS steals them. For browsers, use a BFF with an HttpOnly, SameSite cookie session.

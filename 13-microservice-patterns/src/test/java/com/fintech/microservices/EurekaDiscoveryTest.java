@@ -43,6 +43,9 @@ class EurekaDiscoveryTest {
                 "eureka.client.enabled", "true",
                 "eureka.client.register-with-eureka", "false",
                 "eureka.client.fetch-registry", "false",
+                // Standalone server: with hostname=localhost the default peer URL (localhost:8761) is recognised as
+                // "this node" and dropped, instead of being retried as a replication peer that does not exist.
+                "eureka.instance.hostname", "localhost",
                 "eureka.server.enable-self-preservation", "false",
                 "eureka.server.response-cache-update-interval-ms", "500",
                 "eureka.server.use-read-only-response-cache", "false"));

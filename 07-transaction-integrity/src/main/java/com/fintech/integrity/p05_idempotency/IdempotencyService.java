@@ -1,5 +1,6 @@
 package com.fintech.integrity.p05_idempotency;
 
+import com.fintech.integrity.p01_support.KeyClaims;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.persistence.EntityManager;
@@ -15,7 +16,11 @@ import java.security.NoSuchAlgorithmException;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.function.Supplier;
 
@@ -54,9 +59,12 @@ public class IdempotencyService {
     private final TransactionTemplate newTx;
     private final TransactionTemplate joinTx;
     private final Duration inProgressTimeout;
+    private final KeyClaims claims;
 
     public IdempotencyService(IdempotencyRecordRepository repo, EntityManager em, ObjectMapper json, Clock clock, PlatformTransactionManager txm,
+                              KeyClaims claims,
                               @Value("${fintech.idempotency.in-progress-timeout:PT30S}") Duration inProgressTimeout) {
+        this.claims = claims;
         this.repo = repo;
         this.em = em;
         this.json = json;
@@ -126,21 +134,27 @@ public class IdempotencyService {
 
     /**
      * @return null if we reserved the key, otherwise the pre-existing record.
-     * <p>Pitfall: {@code repo.save()} on an entity with an <em>assigned</em> id calls {@code merge}, which silently
-     * turns the second insert into an UPDATE (no unique violation, no protection). Use {@code persist} (or implement
-     * {@code Persistable}) so a duplicate key fails at flush time.</p>
+     *
+     * <p>A duplicate key is the expected outcome of every client retry, so it is a return value, not an exception:
+     * {@code INSERT ... ON CONFLICT DO NOTHING} reports it as "0 rows inserted". A concurrent, still-uncommitted
+     * reservation of the same key makes this insert wait for that transaction and then do nothing (PostgreSQL
+     * semantics; see {@link KeyClaims} for the H2 fallback). No rollback, no ERROR log per retry.</p>
+     *
+     * <p>Historical pitfall kept for the interview: {@code repo.save()} on an entity with an <em>assigned</em> id calls
+     * {@code merge}, which silently turns a second insert into an UPDATE; {@code persist} at least fails on flush.</p>
      */
     private IdempotencyRecord reserve(String key, String requestHash, String owner) {
-        try {
-            newTx.executeWithoutResult(s -> {
-                em.persist(new IdempotencyRecord(key, requestHash, owner, Instant.now(clock)));
-                em.flush();
-            });
-            return null;
-        } catch (RuntimeException e) {
-            if (!com.fintech.integrity.p01_support.DuplicateKeys.isDuplicateKey(e)) throw e;
-            return newTx.execute(s -> repo.findById(key).orElseThrow());
-        }
+        OffsetDateTime now = OffsetDateTime.ofInstant(Instant.now(clock), ZoneOffset.UTC);
+        Map<String, Object> row = new LinkedHashMap<>();
+        row.put("idem_key", key);
+        row.put("request_hash", requestHash);
+        row.put("status", IdempotencyRecord.Status.IN_PROGRESS.name());
+        row.put("created_at", now);
+        row.put("owner_token", owner);
+        row.put("reserved_at", now);
+        Boolean reserved = newTx.execute(s -> claims.insertIfAbsent("idempotency_keys", "idem_key", row));
+        if (Boolean.TRUE.equals(reserved)) return null;
+        return newTx.execute(s -> repo.findById(key).orElseThrow());
     }
 
     private String write(Object o) {
