@@ -2,7 +2,7 @@
 
 **Package:** `com.fintech.db` · **Run:** `mvn -q test -pl 06-db-deep-dive` (H2) · `mvn test -pl 06-db-deep-dive -Ptestcontainers` (PostgreSQL 16 in Docker)
 
-**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Misconceptions and advanced topics:** [MISCONCEPTIONS.md](MISCONCEPTIONS.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 The whole scenario suite lives in `AbstractDbDeepDiveTest` and runs twice: `H2DbDeepDiveTest` (default) and `PostgresDbDeepDiveTest` (`@Tag("docker")`). Failure injection comes from `p04_chaos/ChaosDataSource`, a `DelegatingDataSource` toggled per test.
 

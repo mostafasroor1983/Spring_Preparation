@@ -89,4 +89,27 @@ class DesignDocsTest {
         assertThat(xml.getElementsByTagNameNS("http://www.w3.org/2000/svg", "rect").getLength()).isGreaterThan(8);
         assertThat(xml.getElementsByTagNameNS("http://www.w3.org/2000/svg", "line").getLength()).isGreaterThanOrEqualTo(5);
     }
+
+    // ---- content regression: the hard parts each design is known for must survive regeneration
+
+    private static String design(String file) throws Exception {
+        return java.nio.file.Files.readString(DESIGNS.resolve(file)).toLowerCase();
+    }
+
+    @Test
+    void paymentsGatewayDesignHandlesUnknownOutcomes() throws Exception {
+        String d = design("01-payments-gateway.md");
+        assertThat(d).contains("unknown outcome").contains("status inquiry").contains("idempotency key");
+    }
+
+    @Test
+    void ledgerAndLockingDesignsStripeHotAccountsAndFenceLocks() throws Exception {
+        assertThat(design("04-ledger.md")).contains("sub-account").contains("striping");
+        assertThat(design("07-distributed-locking.md")).contains("single-writer").contains("fencing");
+    }
+
+    @Test
+    void cardAuthorizationDesignModelsHoldsAndStandIn() throws Exception {
+        assertThat(design("09-card-authorization.md")).contains("hold").contains("stand-in");
+    }
 }

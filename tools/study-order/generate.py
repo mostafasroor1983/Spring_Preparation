@@ -272,6 +272,7 @@ def roadmap_md(summaries):
          '- Nested packages are numbered at every level and shown as dotted labels: `p02_payments.p05_strangler` is **02.05**.',
          '- The module root package holds only the entry point (`*Application`) and wiring such as `ClockConfig`. It may use any package; no package may use it.',
          '- Each numbered package has a `package-info.java` with its title, prerequisites, dependants and checkpoint, and each module has a `STUDY-ORDER.md`.',
+         '- Each module has a `MISCONCEPTIONS.md` (myth, why it fails, minimal example, rule, proving test). The generator checks that every cited test exists.',
          '- Test-only harness packages outside the module root (`com.fintech.fixtures`, `com.fintech.eurekatest`, ...) stay unnumbered on purpose: they must sit outside component scanning.', '',
          '## Dependency rules (enforced)', '',
          '1. **A package depends only on lower-numbered packages.** At the first level where two package paths differ, the dependency has the lower number. '
@@ -313,6 +314,44 @@ def roadmap_md(summaries):
     return '\n'.join(L).rstrip() + '\n'
 
 
+# ------------------------------------------------------------------------------------------------ misconceptions docs
+MISCONCEPTION_SECTIONS = ['## Misconceptions', '## Advanced topics made clear', '## Takeaway']
+
+
+def validate_misconceptions(mod):
+    """Every module has MISCONCEPTIONS.md with the required sections; every 'Proven by' citation is a real test."""
+    path = f'{ROOT}/{mod}/MISCONCEPTIONS.md'
+    if not os.path.exists(path):
+        err(f'{mod}: MISCONCEPTIONS.md is missing')
+        return
+    text = open(path).read()
+    for section in MISCONCEPTION_SECTIONS:
+        if not re.search('^' + re.escape(section) + r'\b', text, re.M):
+            err(f'{mod}/MISCONCEPTIONS.md: missing section "{section}"')
+    methods = collections.defaultdict(set)
+    for f in glob.glob(f'{ROOT}/{mod}/src/test/java/**/*.java', recursive=True):
+        t = open(f).read()
+        cls = os.path.basename(f)[:-5]
+        methods[cls].update(re.findall(r'void\s+(\w+)\s*\(', t))
+        for parent in re.findall(r'class\s+\w+\s+extends\s+(\w+)', t):   # inherited scenarios (e.g. Postgres* subclasses)
+            methods[cls].add(f'<extends {parent}>')
+    for _ in range(3):                                    # resolve inherited test methods (Postgres* subclasses)
+        for cls in list(methods):
+            for marker in [m for m in methods[cls] if m.startswith('<extends ')]:
+                methods[cls] |= {m for m in methods.get(marker[9:-1], set()) if not m.startswith('<')}
+    entries = re.findall(r'^### ', text, re.M)
+    proven = re.findall(r'^\*\*Proven by:\*\*(.*)$', text, re.M)
+    if len(proven) < len(entries) // 2:
+        err(f'{mod}/MISCONCEPTIONS.md: only {len(proven)} of {len(entries)} entries cite a test; cite one wherever it exists')
+    for line in proven:
+        for ref in re.findall(r'`([A-Z]\w*)(?:\.(\w+))?`', line):
+            cls, meth = ref
+            if cls not in methods:
+                err(f'{mod}/MISCONCEPTIONS.md cites test class {cls}, which does not exist')
+            elif meth and meth not in methods[cls]:
+                err(f'{mod}/MISCONCEPTIONS.md cites {cls}.{meth}, which does not exist')
+
+
 # ------------------------------------------------------------------------------------------------ main
 def main():
     check = '--check' in sys.argv
@@ -339,6 +378,8 @@ def main():
             path = f'{mod}/src/main/java/{base.replace(".", "/")}/{p["pkg"].replace(".", "/")}/package-info.java'
             outputs[path] = package_info(mod, base, cur, p, code, used_by[p['pkg']], stage_of[p['pkg']])
         summaries[mod] = ' → '.join(f'{name} ({", ".join(label(x) for x in ps)})' for name, ps in cur['stages'])
+    for mod in sorted(d for d in os.listdir(ROOT) if re.match(r'\d\d-', d)):
+        validate_misconceptions(mod)
     if errors:
         print('Study-order rules violated:\n  ' + '\n  '.join(errors), file=sys.stderr)
         return 1

@@ -4,7 +4,7 @@
 
 **Run the services from the jar** (one jar, two deployables, PropertiesLauncher): `java -jar target/13-microservice-patterns-1.0.0.jar` starts payments; add `-Dloader.main=com.fintech.microservices.p01_ledger.LedgerServiceApplication` for ledger.
 
-**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Misconceptions and advanced topics:** [MISCONCEPTIONS.md](MISCONCEPTIONS.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 Several Spring Boot apps run **in one JVM on random ports**, each scanning only its own package and loading `application.yml` plus its own `<app>.yml` (`spring.config.name=application,<app>`).
 

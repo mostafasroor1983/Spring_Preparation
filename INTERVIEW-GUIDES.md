@@ -11,6 +11,8 @@ Every module has an `INTERVIEW-GUIDE.md` next to its `README.md`. The README is 
 
 Packages inside every module are numbered in dependency order (`p01_…`, `p02_…`); [STUDY-ROADMAP.md](STUDY-ROADMAP.md) explains the convention, and each module's `STUDY-ORDER.md` gives the package graph, stages and checkpoints.
 
+Each module also has a `MISCONCEPTIONS.md`: the wrong mental models engineers bring to that topic, why each fails, a minimal wrong-versus-right example, the rule that resolves it, and the test in the module that proves it (citations are checked by `tools/study-order/generate.py --check`). Read it after the guide, before the drills.
+
 Suggested order: 01–05 (Spring core), 06–08 (data), 09–11 (distributed), 12–16 (production), 17–18 (delivery), then 19–21 (coding and design rounds). For a 2-hour cram, use [INTERVIEW-CHEATSHEET.md](INTERVIEW-CHEATSHEET.md).
 
 | # | Guide | Covers | Questions answered |

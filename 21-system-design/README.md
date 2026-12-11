@@ -2,7 +2,7 @@
 
 **Run:** `mvn -q test -pl 21-system-design` (validates every document and diagram, and recomputes every estimate)
 
-**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Misconceptions and advanced topics:** [MISCONCEPTIONS.md](MISCONCEPTIONS.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 **Edit:** change the content in `generate_designs.py`, then `python3 21-system-design/generate_designs.py 21-system-design` regenerates `designs/`, `diagrams/` and this README.
 

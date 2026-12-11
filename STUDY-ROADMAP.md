@@ -9,6 +9,7 @@
 - Nested packages are numbered at every level and shown as dotted labels: `p02_payments.p05_strangler` is **02.05**.
 - The module root package holds only the entry point (`*Application`) and wiring such as `ClockConfig`. It may use any package; no package may use it.
 - Each numbered package has a `package-info.java` with its title, prerequisites, dependants and checkpoint, and each module has a `STUDY-ORDER.md`.
+- Each module has a `MISCONCEPTIONS.md` (myth, why it fails, minimal example, rule, proving test). The generator checks that every cited test exists.
 - Test-only harness packages outside the module root (`com.fintech.fixtures`, `com.fintech.eurekatest`, ...) stay unnumbered on purpose: they must sit outside component scanning.
 
 ## Dependency rules (enforced)

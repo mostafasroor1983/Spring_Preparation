@@ -2,7 +2,7 @@
 
 **Package:** `com.fintech.integrity` · **Run:** `mvn -q test -pl 07-transaction-integrity` · PostgreSQL: `mvn test -pl 07-transaction-integrity -Ptestcontainers` (every scenario again, via `Postgres*Test`)
 
-**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
+**Study order (dependency-numbered packages, stages, checkpoints):** [STUDY-ORDER.md](STUDY-ORDER.md) · **Misconceptions and advanced topics:** [MISCONCEPTIONS.md](MISCONCEPTIONS.md) · **Deep-dive study guide:** [INTERVIEW-GUIDE.md](INTERVIEW-GUIDE.md) (concepts, code map, pitfalls, graded interview Q&A, drills).
 
 | Concern | Code | Test |
 |---|---|---|
